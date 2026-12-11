@@ -35,7 +35,7 @@
   var details = $('details'), q = new URLSearchParams(location.search);
   if (details && q.get('loads')) {
     var rock = q.get('mat') === 'rock', num = function (k) { var v = parseFloat(q.get(k)); return isFinite(v) && v > 0 ? v : '?'; };
-    details.value = 'From the load calculator: ' + (q.get('job') === 'new' ? 'building a new driveway' : 'fixing up my driveway') +
+    details.value = 'From the load calculator: ' + (q.get('job') === 'new' ? 'building a new ' : (q.get('for') === 'pad' ? 'topping a ' : 'fixing up my ')) + ({ lot: 'parking lot', pad: 'building pad' }[q.get('for')] || 'driveway') +
       ', ' + num('len') + ' ft long, ' + num('wide') + ' ft wide, ' + num('deep') + ' inches deep. About ' + num('loads') + ' load(s) of ' + (rock ? 'road rock (AB-3)' : 'asphalt millings') + '.\n';
     var s = $('service'); if (s) s.value = rock ? 'Gravel and road rock' : 'Asphalt millings';
   }

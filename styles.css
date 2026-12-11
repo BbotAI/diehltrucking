@@ -72,7 +72,8 @@ input,select,textarea{width:100%;font:inherit;padding:14px;border:2px solid #6b6
 .opt{flex:1 1 150px;font:700 1.1rem/1.3 system-ui,sans-serif;min-height:60px;padding:12px;background:var(--bg);color:var(--ink);border:2px solid #6b665a;border-radius:10px;cursor:pointer}
 .opt[aria-pressed=true]{background:var(--gold);border-color:#000;color:#000;box-shadow:inset 0 0 0 1px #000}
 .help{margin:12px 0 0}.err{color:#A30000;font-weight:700;margin:8px 0 0}
-#len{max-width:260px;font-size:1.4rem;margin-bottom:4px}
+.calc label{display:block}#wideBox{margin-top:16px}
+#len,#wideFt{max-width:260px;font-size:1.4rem;margin-bottom:4px}
 .result{background:var(--black);color:#fff;border-radius:12px;padding:26px;text-align:center}
 .result .big{font-size:clamp(2.4rem,9vw,4rem);font-weight:900;color:var(--gold);line-height:1.1;margin:0}
 .result .small{font-size:1rem;margin:16px 0 0}
