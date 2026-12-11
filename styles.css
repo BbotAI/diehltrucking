@@ -35,6 +35,11 @@ a{color:var(--link)}main a:not(.btn){font-weight:600}
 .btn-line{background:transparent;color:var(--ink);border-color:var(--ink)}.btn-line:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 .on-dark .btn-line{color:#fff;border-color:#fff}.on-dark .btn-line:hover{background:#fff;color:#000}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
+.honk{display:inline-flex;align-items:center;gap:8px;background:none;border:0;color:var(--gold);font:inherit;font-weight:600;font-size:1.05rem;line-height:1.25;min-height:52px;padding:8px 10px;cursor:pointer;border-radius:8px}
+.honk:hover{text-decoration:underline}.honk:focus-visible{outline-color:#fff}.honk svg{width:24px;height:24px}
+@media(prefers-reduced-motion:no-preference){.honking svg{animation:honk .5s}}
+@keyframes honk{20%,60%{transform:rotate(-12deg)}40%,80%{transform:rotate(12deg)}}
+.sent{text-align:center}.sent h3{font-size:1.6rem}.sent p{margin:0}.sent:focus{outline:none}
 /* hero */
 .hero{background:var(--black);color:#fff;position:relative}
 .hero-img{width:100%;aspect-ratio:16/9;object-fit:cover}

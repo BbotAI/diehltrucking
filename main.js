@@ -40,6 +40,30 @@
     var s = $('service'); if (s) s.value = rock ? 'Gravel and road rock' : 'Asphalt millings';
   }
 
+  // contact form: send without leaving the page
+  var form = $('contact-form');
+  if (form && window.fetch) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var b = form.querySelector('button[type=submit]'), err = $('formErr'), label = b.textContent;
+    if (b.disabled) return;
+    if (window.horn) horn.prime();
+    b.disabled = true; b.textContent = 'Sending...'; err.textContent = '';
+    function fail() {
+      b.disabled = false; b.textContent = label;
+      err.textContent = 'That did not send. Please try again, or call or text 785-577-7695.';
+    }
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } }).then(function (r) {
+      // Formspree wants its "not a robot" page: hand over to the normal form send
+      if (r.status === 403) { b.disabled = false; b.textContent = label; HTMLFormElement.prototype.submit.call(form); return; }
+      if (!r.ok) { fail(); return; }
+      var ok = document.createElement('div');
+      ok.className = 'calc sent'; ok.tabIndex = -1; ok.setAttribute('role', 'status');
+      ok.innerHTML = '<h3>Load request sent!</h3><p>Thanks. We will get back to you.</p>';
+      form.replaceWith(ok); ok.focus(); ok.scrollIntoView({ block: 'center' });
+      if (window.horn) horn.honk();
+    }).catch(fail);
+  });
+
   // blog thumbnails
   document.querySelectorAll('img[data-thumbnail]').forEach(function (i) {
     var u = (i.getAttribute('data-thumbnail') || '').trim(), p = i.src; if (!u) return;

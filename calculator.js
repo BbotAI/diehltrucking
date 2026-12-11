@@ -44,6 +44,15 @@ const DEFAULT_DEPTH = { millings: { fix: 2, new: 2 }, rock: { fix: 2, new: 4 } }
     error(id, bad);
     return bad ? null : raw === '' ? '' : n;
   }
+  // one horn honk for the first answer; while typing, wait until the number is finished
+  var honkTimer;
+  function honkSoon(ms) {
+    clearTimeout(honkTimer);
+    if (!window.horn || $('result').hidden) return;
+    if (!ms) { horn.calc(); return; }
+    horn.prime();
+    honkTimer = setTimeout(function () { if (!$('result').hidden) horn.calc(); }, ms);
+  }
   function run() {
     $('jobHelp').textContent = HELP[st.mat][st.job];
     var custom = st.wide === 'custom', res = $('result');
@@ -68,16 +77,16 @@ const DEFAULT_DEPTH = { millings: { fix: 2, new: 2 }, rock: { fix: 2, new: 4 } }
     else st[k] = k === 'deep' ? Number(v) : v;
     press(k, v);
     if (k === 'job' || k === 'mat') { st.deep = startDepth(); press('deep', st.deep); }
-    run();
+    run(); honkSoon(0);
     if (k === 'wide' && v === 'custom') $('wideFt').focus();
   });
-  $('wideFt').addEventListener('input', run);
-  $('len').addEventListener('input', function () { press('len', $('len').value); run(); });
+  $('wideFt').addEventListener('input', function () { run(); honkSoon(900); });
+  $('len').addEventListener('input', function () { press('len', $('len').value); run(); honkSoon(900); });
   f.addEventListener('submit', function (e) { e.preventDefault(); });
   // Enter: browsers skip submit when a form has two boxes and no submit button
   f.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return;
-    e.preventDefault(); run();
+    e.preventDefault(); run(); honkSoon(0);
     ['wideFt', 'len'].forEach(function (id) {
       if ((id === 'len' || st.wide === 'custom') && !$(id).value.trim()) { error(id, true); $(id).focus(); }
     });
