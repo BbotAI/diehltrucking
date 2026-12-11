@@ -1,0 +1,5 @@
+# Keeps repo files off the published site.
+exclude:
+  - "*.md"
+  - .github/
+  - image-slots.json

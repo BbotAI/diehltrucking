@@ -1,0 +1,174 @@
+{
+  "_comment": "Slot names come from image-slots.json and match CLIENT_SLOTS in the client portal. Change all three together.",
+  "clientId": "DIEHLS_TRUCKING_SERVICE",
+  "slots": {
+    "hero-home": [
+      {
+        "file": "images/hero-home.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-home.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "asphalt-millings": [
+      {
+        "file": "images/hero-asphalt-millings.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-asphalt-millings.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-asphalt-millings.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "millings-farm-driveways": [
+      {
+        "file": "images/hero-millings-farm-driveways.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-millings-farm-driveways.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-millings-farm-driveways.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "millings-parking-lots": [
+      {
+        "file": "images/hero-millings-parking-lots.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-millings-parking-lots.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-millings-parking-lots.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "millings-building-pads": [
+      {
+        "file": "images/hero-millings-building-pads.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-millings-building-pads.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-millings-building-pads.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "gravel-road-rock": [
+      {
+        "file": "images/hero-gravel-road-rock.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-gravel-road-rock.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-gravel-road-rock.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "dirt-topsoil-sand": [
+      {
+        "file": "images/hero-dirt-topsoil-sand.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-dirt-topsoil-sand.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-dirt-topsoil-sand.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "haul-off": [
+      {
+        "file": "images/hero-haul-off.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-haul-off.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-haul-off.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "contractor-hauling": [
+      {
+        "file": "images/hero-contractor-hauling.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-contractor-hauling.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-contractor-hauling.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "aggregate-stockpiling": [
+      {
+        "file": "images/hero-aggregate-stockpiling.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/card-aggregate-stockpiling.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-aggregate-stockpiling.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "service-area": [
+      {
+        "file": "images/hero-service-area.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-service-area.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "about": [
+      {
+        "file": "images/about.webp",
+        "transform": "w_1200,h_675,c_fill,g_auto,f_webp,q_auto:eco"
+      },
+      {
+        "file": "images/og-about.jpg",
+        "transform": "w_1200,h_630,c_fill,g_auto,f_jpg,q_80"
+      }
+    ],
+    "contact": [
+      {
+        "file": "images/contact.webp",
+        "transform": "w_800,h_450,c_fill,g_auto,f_webp,q_auto:eco"
+      }
+    ],
+    "logo": [
+      {
+        "file": "images/logo.webp",
+        "transform": "w_708,c_limit,f_webp,q_85"
+      }
+    ]
+  }
+}
