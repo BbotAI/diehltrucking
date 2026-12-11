@@ -34,10 +34,10 @@
   // contact form: fill in the load calculator's answer
   var details = $('details'), q = new URLSearchParams(location.search);
   if (details && q.get('loads')) {
-    var num = function (k) { var v = parseFloat(q.get(k)); return isFinite(v) && v > 0 ? v : '?'; };
+    var rock = q.get('mat') === 'rock', num = function (k) { var v = parseFloat(q.get(k)); return isFinite(v) && v > 0 ? v : '?'; };
     details.value = 'From the load calculator: ' + (q.get('job') === 'new' ? 'building a new driveway' : 'fixing up my driveway') +
-      ', ' + num('len') + ' ft long, ' + num('wide') + ' ft wide, ' + num('deep') + ' inches deep. About ' + num('loads') + ' load(s) of millings.\n';
-    var s = $('service'); if (s) s.value = 'Asphalt millings';
+      ', ' + num('len') + ' ft long, ' + num('wide') + ' ft wide, ' + num('deep') + ' inches deep. About ' + num('loads') + ' load(s) of ' + (rock ? 'road rock (AB-3)' : 'asphalt millings') + '.\n';
+    var s = $('service'); if (s) s.value = rock ? 'Gravel and road rock' : 'Asphalt millings';
   }
 
   // blog thumbnails
