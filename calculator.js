@@ -2,13 +2,14 @@
 const TONS_PER_LOAD = 24;
 const CUFT_PER_LOAD = {
   millings: 500, // ~250 ft of 12 ft lane at 2 in (Kaleb's field number)
-  rock: 350      // ~175 ft of 12 ft lane at 2 in, rolled AB-3
+  rock: 350,     // ~175 ft of 12 ft lane at 2 in, rolled AB-3
+  concrete: 384  // ~190 ft of 12 ft lane at 2 in (125 lb/cu ft packed, 48,000 lb load)
 };
-const DEFAULT_DEPTH = { millings: { fix: 2, new: 2, pad: 4 }, rock: { fix: 2, new: 4, pad: 4 } }; // inches
+const DEFAULT_DEPTH = { millings: { fix: 2, new: 2, pad: 4 }, rock: { fix: 2, new: 4, pad: 4 }, concrete: { fix: 2, new: 4, pad: 4 } }; // inches
 (function () {
   var f = document.getElementById('calc'); if (!f) return;
   var $ = function (id) { return document.getElementById(id); };
-  var st = { mat: f.dataset.material === 'rock' ? 'rock' : 'millings', job: 'fix', wide: f.dataset.wide || 12, deep: 2 };
+  var st = { mat: CUFT_PER_LOAD[f.dataset.material] ? f.dataset.material : 'millings', job: 'fix', wide: f.dataset.wide || 12, deep: 2 };
   var kind = f.dataset.kind || 'driveway', preDeep = Number(f.dataset.deep) || 0;
   var MSG = { len: function () { return 'Enter the length in feet, like ' + (kind === 'driveway' && st.job !== 'pad' ? '660.' : '60.'); }, wideFt: function () { return 'Enter the width in feet, like 40.'; } };
   var HELP = {
@@ -19,14 +20,19 @@ const DEFAULT_DEPTH = { millings: { fix: 2, new: 2, pad: 4 }, rock: { fix: 2, ne
     rock: {
       fix: 'Already firm underneath? A couple inches of AB-3 covers potholes and washboard.',
       new: 'New lanes on dirt usually need 4 inches or more of AB-3 for a solid base.'
+    },
+    concrete: {
+      fix: 'Already firm underneath? A couple inches of crushed concrete covers potholes and washboard.',
+      new: 'New lanes on dirt usually need 4 inches or more for a solid base. Wet it down and roll it to pack.'
     }
   };
   // the main calculator's third job: shop, barn and building pads
   var PAD_HELP = {
     millings: 'Four inches is common for a shop or pole barn pad. Some go 6 to 8 inches inside a shed instead of concrete.',
-    rock: 'AB-3 packs tight for a solid pad. Four inches or more on new ground, more under heavy equipment.'
+    rock: 'AB-3 packs tight for a solid pad. Four inches or more on new ground, more under heavy equipment.',
+    concrete: 'Crushed concrete packs hard for a pad once it is wet down and rolled. Four inches or more on new ground.'
   };
-  HELP.millings.pad = PAD_HELP.millings; HELP.rock.pad = PAD_HELP.rock;
+  HELP.millings.pad = PAD_HELP.millings; HELP.rock.pad = PAD_HELP.rock; HELP.concrete.pad = PAD_HELP.concrete;
   // parking lots and building pads get their own wording, same math
   if (kind !== 'driveway') HELP = {
     millings: {
@@ -38,6 +44,11 @@ const DEFAULT_DEPTH = { millings: { fix: 2, new: 2, pad: 4 }, rock: { fix: 2, ne
       fix: 'Already firm underneath? AB-3 packs tight and fills in the low spots.',
       new: 'New ground usually needs 4 inches or more of AB-3 for a solid base.',
       pad: PAD_HELP.rock
+    },
+    concrete: {
+      fix: 'Already firm underneath? Crushed concrete packs hard and fills in the low spots.',
+      new: 'New ground usually needs 4 inches or more for a solid base. Wet it down and roll it to pack.',
+      pad: PAD_HELP.concrete
     }
   };
   // a page's preset depth is the least we start with
@@ -66,6 +77,7 @@ const DEFAULT_DEPTH = { millings: { fix: 2, new: 2, pad: 4 }, rock: { fix: 2, ne
   // typed boxes light up the matching size, or Custom
   function sizeNow() { var v = $('wideFt').value.trim() + 'x' + $('len').value.trim(); press('size', f.querySelector('[data-k="size"][data-v="' + v + '"]') ? v : 'custom'); }
   // one horn honk for the first answer; while typing, wait until the number is finished
+  var MAT_NAME = { millings: 'millings.', rock: 'road rock.', concrete: 'crushed concrete.' };
   var honkTimer;
   function honkSoon(ms) {
     clearTimeout(honkTimer);
@@ -83,10 +95,10 @@ const DEFAULT_DEPTH = { millings: { fix: 2, new: 2, pad: 4 }, rock: { fix: 2, ne
     var cubicFeet = len * wide * (st.deep / 12);
     var loads = Math.max(1, Math.ceil(cubicFeet / CUFT_PER_LOAD[st.mat]));
     $('loads').textContent = 'About ' + loads.toLocaleString('en-US') + (loads === 1 ? ' load' : ' loads');
-    $('tons').textContent = TONS_PER_LOAD + ' tons in each load of ' + (st.mat === 'rock' ? 'road rock.' : 'millings.');
+    $('tons').textContent = TONS_PER_LOAD + ' tons in each load of ' + MAT_NAME[st.mat];
     var note = '';
     if (st.mat === 'millings' && st.job === 'new') note = 'That’s the millings finish layer. Road base is figured separately. Give us a call.';
-    if (st.mat === 'rock' && st.job === 'new' && st.deep < 4) note = (kind === 'driveway' ? 'New lanes on dirt usually need' : 'New ground usually needs') + ' 4 inches or more of AB-3.';
+    if (st.mat !== 'millings' && st.job === 'new' && st.deep < 4) note = (kind === 'driveway' ? 'New lanes on dirt usually need' : 'New ground usually needs') + ' 4 inches or more of ' + (st.mat === 'rock' ? 'AB-3.' : 'crushed concrete.');
     $('newNote').textContent = note; $('newNote').hidden = !note;
     var pad = st.job === 'pad';
     $('quote').href = '/contact.html?for=' + (pad ? 'pad' : kind) + '&mat=' + st.mat + '&job=' + (pad ? 'new' : st.job) + '&len=' + len + '&wide=' + wide + '&deep=' + st.deep + '&loads=' + loads + '#contact-form';
