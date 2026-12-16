@@ -46,28 +46,62 @@
   $("dPiles").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.go != null) { var p = job.pl[+b.dataset.go]; location.href = "https://www.google.com/maps/dir/?api=1&destination=" + p[0] + "," + p[1]; }
-    if (b.dataset.ph != null) { camFor = +b.dataset.ph; $("cam").value = ""; $("cam").click(); }
+    if (b.dataset.ph != null) { camFor = +b.dataset.ph; openCam(); }
   };
+
+  // In-page camera: the photo is taken inside this page, so Android never leaves (or reloads) it.
+  // If the phone blocks it, fall back to the camera app.
+  var stream = null;
+  function msg(t) { $("pMsg").textContent = t || ""; }
+  function closeCam() { if (stream) stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; $("camv").classList.remove("on"); }
+  function openCam() {
+    msg("");
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)) { appCam(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      .then(function (s) {
+        stream = s; $("vid").srcObject = s; $("camT").textContent = "Pile " + (camFor + 1) + " of " + job.pl.length;
+        $("camv").classList.add("on");
+      })
+      .catch(function () { msg("Camera permission was blocked, so we're using the camera app. (To fix: tap the lock by the web address, then allow Camera.)"); appCam(); });
+  }
+  function appCam() {
+    try { sessionStorage.setItem(skey() + "_pending", String(camFor)); } catch (e) { }
+    $("cam").value = ""; $("cam").click();
+  }
+  $("camX").onclick = closeCam;
+  $("camApp").onclick = function () { closeCam(); appCam(); };
+  $("snap").onclick = function () {
+    var v = $("vid");
+    if (!v.videoWidth) return;   // camera not ready yet
+    var s = stamp(v, v.videoWidth, v.videoHeight, camFor);
+    closeCam(); keep(camFor, s);
+  };
+  function keep(i, s) { shots[i] = s; saveShots(); drawPiles(); msg("✓ Pile " + (i + 1) + " photo saved"); }
   $("cam").onchange = function () {
-    var f = $("cam").files[0]; if (!f) return;
-    stamp(f, camFor).then(function (s) { shots[camFor] = s; saveShots(); drawPiles(); });
+    var f = $("cam").files[0], i = camFor; if (!f) return;
+    try { sessionStorage.removeItem(skey() + "_pending"); } catch (e) { }
+    msg("Saving the photo...");
+    var img = new Image();
+    img.onload = function () { URL.revokeObjectURL(img.src); keep(i, stamp(img, img.naturalWidth, img.naturalHeight, i)); };
+    img.onerror = function () { msg("That photo couldn't be read. Tap 📸 Photo and try again."); };
+    img.src = URL.createObjectURL(f);
   };
-  function stamp(file, i) {
-    return new Promise(function (res) {
-      var img = new Image();
-      img.onload = function () {
-        var k = Math.min(1, 1280 / Math.max(img.width, img.height));
-        var c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
-        var g = c.getContext("2d"); g.drawImage(img, 0, 0, c.width, c.height);
-        var h = Math.round(c.height * 0.09); g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(0, c.height - h, c.width, h);
-        g.fillStyle = "#E0AD2B"; g.font = "bold " + Math.round(h * 0.42) + "px Impact, Arial Black, sans-serif"; g.textBaseline = "middle";
-        var when = new Date().toLocaleString([], { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
-        g.fillText("PILE " + (i + 1) + " OF " + job.pl.length + " · DIEHLS TRUCKING · " + when, h * 0.3, c.height - h / 2, c.width - h * 0.6);
-        URL.revokeObjectURL(img.src);
-        res(toFile(c.toDataURL("image/jpeg", 0.8), i));
-      };
-      img.src = URL.createObjectURL(file);
-    });
+  // The page came back from the camera app without the photo: the phone reloaded it.
+  try {
+    var pend = sessionStorage.getItem(skey() + "_pending");
+    if (pend != null && !shots[+pend]) msg("Pile " + (+pend + 1) + " photo didn't come through (the phone reloaded the page). Tap 📸 Photo again: it now uses the in-page camera.");
+    sessionStorage.removeItem(skey() + "_pending");
+  } catch (e) { }
+
+  function stamp(src, w, hgt, i) {
+    var k = Math.min(1, 1280 / Math.max(w, hgt));
+    var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(hgt * k);
+    var g = c.getContext("2d"); g.drawImage(src, 0, 0, c.width, c.height);
+    var h = Math.round(c.height * 0.09); g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(0, c.height - h, c.width, h);
+    g.fillStyle = "#E0AD2B"; g.font = "bold " + Math.round(h * 0.42) + "px Impact, Arial Black, sans-serif"; g.textBaseline = "middle";
+    var when = new Date().toLocaleString([], { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
+    g.fillText("PILE " + (i + 1) + " OF " + job.pl.length + " · DIEHLS TRUCKING · " + when, h * 0.3, c.height - h / 2, c.width - h * 0.6);
+    return toFile(c.toDataURL("image/jpeg", 0.8), i);
   }
 
   var warned = false;
