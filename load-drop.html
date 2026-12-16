@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Load Drop: Mark Your Drop Spots | Diehls Trucking</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0D0D0D">
+  <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+  <link rel="stylesheet" href="/css/load-drop.css?v=1">
+</head>
+<body>
+<header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD <span>DROP</span></h1></header>
+
+<main>
+<section class="step on" id="s1">
+  <h2>Show us where to dump your rock</h2>
+  <p class="hint">3 quick steps. You tap the map where each load goes, so our driver drops it right where you want it.</p>
+  <label for="nm">Your name</label><input id="nm" autocomplete="name">
+  <label for="ph">Phone <span class="opt">(so we can text you when it's delivered)</span></label><input id="ph" type="tel" autocomplete="tel">
+  <label for="em">Email <span class="opt">(optional, for your receipt)</span></label><input id="em" type="email" autocomplete="email">
+  <label id="loadsLbl">How many loads?</label>
+  <div class="count" role="group" aria-labelledby="loadsLbl"><button type="button" id="minus" aria-label="One less load">&minus;</button><output id="loads" aria-live="polite">5</output><button type="button" id="plus" aria-label="One more load">+</button></div>
+  <label for="ad">Delivery address</label>
+  <div class="adwrap"><input id="ad" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><ul id="sug" role="listbox" aria-label="Address suggestions"></ul></div>
+  <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <div class="err" id="e1" role="alert"></div>
+  <button type="button" class="big" id="find">Find my place on the map &rsaquo;</button>
+  <a class="call" href="tel:+17855777695">Rather call? 785-577-7695</a>
+</section>
+</main>
+
+<div id="mapwrap">
+  <div id="bar">
+    <button type="button" class="tool sel" id="tPile" aria-pressed="true">🚩 Pile</button>
+    <button type="button" class="tool" id="tWarn" aria-pressed="false">⚠️ Caution</button>
+    <div id="status" aria-live="polite"></div>
+  </div>
+  <div id="map" aria-label="Satellite map of your place. Tap to place flags."></div>
+  <div id="foot"><button type="button" class="ghost" id="undo">&#8630; Undo</button><button type="button" class="ghost" id="back">&lsaquo; Back</button><button type="button" class="go" id="next">Done &rsaquo;</button></div>
+</div>
+
+<section class="step" id="s3">
+  <h2>Look good?</h2>
+  <div class="sum" id="sum"></div>
+  <label for="nt">Anything else our driver should know?</label>
+  <textarea id="nt" rows="3"></textarea>
+  <p class="fine">Our driver will dump on your flags. If a spot isn't safe for the truck (power lines, low branches, soft ground), our driver will use the closest safe spot and let you know.</p>
+  <p class="hint">Tapping the green button opens a text message to Diehls Trucking with your map. Just tap your phone's <b>send arrow</b> &#10148;</p>
+  <button type="button" class="big go" id="send">Send to Diehls Trucking &#10003;</button>
+  <button type="button" class="big ghost" id="edit">&lsaquo; Change my flags</button>
+</section>
+
+<section class="step" id="s4">
+  <h2>Thank you! 🚛</h2>
+  <p>Once you've tapped send on the text message, you're all set. Your drop spots are on their way to Diehls Trucking.</p>
+  <div class="sum"><p>🚩 We'll dump on your flags.</p><p>📞 Questions or a change? Call or text <a href="tel:+17855777695">785-577-7695</a>.</p><p id="jobRef"></p></div>
+  <p class="hint">Didn't send? Tap below to open the text again.</p>
+  <button type="button" class="big ghost" id="again">Open the text message again</button>
+  <p class="hint" style="margin-top:18px">You can close this page now.</p>
+</section>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div>
+  <h2 id="mt">⚠️ What should we watch out for?</h2>
+  <div class="chips" id="chips"></div>
+  <label for="mnote" class="hp">Caution note</label>
+  <textarea id="mnote" rows="3" style="margin-top:10px"></textarea>
+  <div class="row"><button type="button" class="ghost" id="mdel">Remove</button><button type="button" class="go" id="mok">Save</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+<script src="/js/load-drop-common.js?v=1"></script>
+<script src="/js/load-drop.js?v=1"></script>
+</body>
+</html>

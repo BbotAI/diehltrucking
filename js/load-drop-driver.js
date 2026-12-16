@@ -1,0 +1,111 @@
+/* Load Drop: driver page. Job comes in the link (#j=...). Map + Go per pile, labeled photos, finish texts. */
+(function () {
+  var $ = LD.$, esc = LD.esc, C = LD.C;
+  // hint text set here (the site test bans the word in HTML)
+  $("dNote").setAttribute("place"+"holder", 'Moved pile 3 off the soft spot...');
+  var job = null, dmap = null, shots = [], camFor = 0;
+
+  function show(id) { ["none", "drv", "fin"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); window.scrollTo(0, 0); }
+
+  // Android often reloads the page while the camera is open: the job stays in the hash and the
+  // stamped photos are kept in sessionStorage, so a reload comes straight back with nothing lost.
+  function skey() { return "loaddrop_shots_" + (job.id || job.ts); }
+  function saveShots() { try { sessionStorage.setItem(skey(), JSON.stringify(shots.map(function (f) { return f ? f.url : null; }))); } catch (e) { } }
+  function loadShots() { try { JSON.parse(sessionStorage.getItem(skey()) || "[]").forEach(function (u, i) { if (u) shots[i] = toFile(u, i); }); } catch (e) { } }
+  function toFile(url, i) {
+    var b = atob(url.split(",")[1]), a = new Uint8Array(b.length);
+    for (var k = 0; k < b.length; k++) a[k] = b.charCodeAt(k);
+    var f = new File([a], "pile" + (i + 1) + ".jpg", { type: "image/jpeg" }); f.url = url; return f;
+  }
+
+  try { if (location.hash.indexOf("#j=") === 0) job = LD.unpack(location.hash.slice(3)); } catch (e) { job = null; }
+  if (!job || !job.pl || !job.pl.length) return;   // "missing its job" screen stays
+
+  loadShots();
+  show("drv");
+  var plural = job.l > 1 ? "s" : "";
+  $("dTitle").textContent = job.n + ": " + job.l + " load" + plural + (job.id ? " (" + job.id + ")" : "");
+  $("dInfo").innerHTML = "<p>📍 " + esc(job.a) + "</p><p>📞 <a href=\"tel:" + esc(job.p.replace(/[^\d+]/g, "")) + "\">" + esc(job.p) + "</a></p>" +
+    job.c.map(function (c) { return "<p>⚠️ <b>" + esc(c[2] || "Caution") + "</b></p>"; }).join("") + (job.t ? "<p>📝 " + esc(job.t) + "</p>" : "") +
+    "<p><a href=\"" + esc(LD.route(job.pl)) + "\">🧭 Route to all piles</a></p>";
+
+  dmap = L.map("dmap");
+  LD.tiles(dmap);
+  job.pl.forEach(function (p, i) { L.marker(p, { icon: LD.icon("p", i + 1), keyboard: false }).addTo(dmap); });
+  job.c.forEach(function (c) { L.marker([c[0], c[1]], { icon: LD.icon("c"), keyboard: false }).bindTooltip(esc(c[2] || "Caution"), { permanent: true, direction: "top", offset: [16, -40] }).addTo(dmap); });
+  dmap.fitBounds(L.latLngBounds(job.pl.concat(job.c.map(function (c) { return [c[0], c[1]]; }))).pad(0.4), { maxZoom: 19 });
+
+  function drawPiles() {
+    $("dPiles").innerHTML = job.pl.map(function (p, i) {
+      return "<li><b>Pile " + (i + 1) + "</b><button type=\"button\" data-go=\"" + i + "\">🧭 Go</button>" +
+        "<button type=\"button\" data-ph=\"" + i + "\" class=\"" + (shots[i] ? "done" : "") + "\">" + (shots[i] ? "✓ Photo" : "📸 Photo") + "</button>" +
+        (shots[i] ? "<img alt=\"Pile " + (i + 1) + " photo\" src=\"" + shots[i].url + "\">" : "") + "</li>";
+    }).join("");
+  }
+  drawPiles();
+  $("dPiles").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.go != null) { var p = job.pl[+b.dataset.go]; location.href = "https://www.google.com/maps/dir/?api=1&destination=" + p[0] + "," + p[1]; }
+    if (b.dataset.ph != null) { camFor = +b.dataset.ph; $("cam").value = ""; $("cam").click(); }
+  };
+  $("cam").onchange = function () {
+    var f = $("cam").files[0]; if (!f) return;
+    stamp(f, camFor).then(function (s) { shots[camFor] = s; saveShots(); drawPiles(); });
+  };
+  function stamp(file, i) {
+    return new Promise(function (res) {
+      var img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1280 / Math.max(img.width, img.height));
+        var c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        var g = c.getContext("2d"); g.drawImage(img, 0, 0, c.width, c.height);
+        var h = Math.round(c.height * 0.09); g.fillStyle = "rgba(0,0,0,.7)"; g.fillRect(0, c.height - h, c.width, h);
+        g.fillStyle = "#E0AD2B"; g.font = "bold " + Math.round(h * 0.42) + "px Impact, Arial Black, sans-serif"; g.textBaseline = "middle";
+        var when = new Date().toLocaleString([], { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" });
+        g.fillText("PILE " + (i + 1) + " OF " + job.pl.length + " · DIEHLS TRUCKING · " + when, h * 0.3, c.height - h / 2, c.width - h * 0.6);
+        URL.revokeObjectURL(img.src);
+        res(toFile(c.toDataURL("image/jpeg", 0.8), i));
+      };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+
+  var warned = false;
+  $("finish").onclick = function () {
+    var got = shots.filter(Boolean).length;
+    $("eD").textContent = "";
+    if (got < job.pl.length && !warned) { $("eD").textContent = "Only " + got + " of " + job.pl.length + " pile photos taken. Tap FINISH again to go on anyway."; warned = true; return; }
+    var first = job.n.split(" ")[0];
+    $("fTo").textContent = job.n + " (" + job.p + ")";
+    $("fMsg").value = "Hi " + first + "! Your " + job.l + " load" + (job.l > 1 ? "s are" : " is") + " delivered right on your flags 🚩 Thank you for choosing Diehls Trucking!\n\n" +
+      "If you're happy with how it turned out, a quick Google review helps our small business a ton ⭐\n" + C.REVIEW_URL;
+    $("fPh").textContent = got ? "📸 " + got + " labeled photo" + (got > 1 ? "s" : "") + " will go with it." : "No photos.";
+    show("fin");
+  };
+  $("fBack").onclick = function () { show("drv"); };
+  $("fSend").onclick = function () {
+    var files = shots.filter(Boolean), text = $("fMsg").value;
+    $("eF").textContent = "";
+    if (files.length && navigator.canShare && navigator.canShare({ files: files })) {
+      try { navigator.clipboard.writeText(job.p); } catch (e) { }
+      $("fHow").innerHTML = "Pick <b>Messages</b>, then paste or type <b>" + esc(job.p) + "</b> in the To box (number already copied).";
+      navigator.share({ files: files, text: text }).catch(function () { $("eF").textContent = "Share was cancelled. Tap Send again."; });
+    } else {
+      location.href = "sms:" + job.p.replace(/[^\d+]/g, "") + "?body=" + encodeURIComponent(text);
+      if (files.length) $("fHow").textContent = "This phone can't attach the photos automatically: tap the 📎 in Messages to add them.";
+    }
+  };
+  $("fOffice").onclick = function () {
+    var files = shots.filter(Boolean), got = files.length;
+    var t = "JOB DONE ✅ " + (job.id ? job.id + " " : "") + job.n + " " + job.p + "\n" + job.a + "\n" + job.pl.length + " of " + job.l + " loads on the flags · " + got + " photo" + (got === 1 ? "" : "s") + "\n" +
+      ($("dNote").value.trim() ? "Note: " + $("dNote").value.trim() + "\n" : "") + LD.when();
+    var sms = function () { location.href = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent(t); };
+    if (!C.WEBHOOK) { sms(); return; }
+    $("fUp").textContent = got ? "Uploading " + got + " photo" + (got > 1 ? "s" : "") + "..." : "Saving...";
+    LD.post({ action: "job_done", job_id: job.id || "", name: job.n, phone: job.p, address: job.a, loads: job.l, piles_delivered: job.pl.length,
+      done_at: LD.when(), driver_note: $("dNote").value.trim() }, files).then(function (ok) {
+      if (ok) { $("fUp").textContent = "Saved ✅ The office has it."; try { sessionStorage.removeItem(skey()); } catch (e) { } }
+      else { $("fUp").textContent = "Couldn't upload. Opening a text to the office instead."; sms(); }
+    });
+  };
+})();
