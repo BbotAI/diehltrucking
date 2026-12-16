@@ -113,21 +113,27 @@
     $("fTo").textContent = job.n + " (" + job.p + ")";
     $("fMsg").value = "Hi " + first + "! Your " + job.l + " load" + (job.l > 1 ? "s are" : " is") + " delivered right on your flags 🚩 Thank you for choosing Diehls Trucking!\n\n" +
       "If you're happy with how it turned out, a quick Google review helps our small business a ton ⭐\n" + C.REVIEW_URL;
-    $("fPh").textContent = got ? "📸 " + got + " labeled photo" + (got > 1 ? "s" : "") + " will go with it." : "No photos.";
+    $("fPh").textContent = got ? "📸 " + got + " labeled photo" + (got > 1 ? "s" : "") + " to send in step 2." : "No photos.";
+    $("fPics").hidden = !got; $("fHow").textContent = "";
     show("fin");
   };
   $("fBack").onclick = function () { show("drv"); };
+  // Step 1: a plain text with the customer's number + message filled in, so the driver just taps send.
+  // Step 2: the photos through the share sheet (a share can't fill in a number, but the customer's
+  // chat from step 1 is now the newest one, at the top of the Messages list).
   $("fSend").onclick = function () {
-    var files = shots.filter(Boolean), text = $("fMsg").value;
     $("eF").textContent = "";
-    if (files.length && navigator.canShare && navigator.canShare({ files: files })) {
-      try { navigator.clipboard.writeText(job.p); } catch (e) { }
-      $("fHow").innerHTML = "Pick <b>Messages</b>, then paste or type <b>" + esc(job.p) + "</b> in the To box (number already copied).";
-      navigator.share({ files: files, text: text }).catch(function () { $("eF").textContent = "Share was cancelled. Tap Send again."; });
-    } else {
-      location.href = "sms:" + job.p.replace(/[^\d+]/g, "") + "?body=" + encodeURIComponent(text);
-      if (files.length) $("fHow").textContent = "This phone can't attach the photos automatically: tap the 📎 in Messages to add them.";
-    }
+    location.href = "sms:" + job.p.replace(/[^\d+]/g, "") + "?body=" + encodeURIComponent($("fMsg").value);
+    if (shots.filter(Boolean).length) $("fHow").innerHTML = "Text sent? Now tap <b>2. Send the photos</b>.";
+  };
+  $("fPics").onclick = function () {
+    var files = shots.filter(Boolean);
+    $("eF").textContent = "";
+    if (!files.length) { $("fHow").textContent = "No photos were taken on this job."; return; }
+    if (navigator.canShare && navigator.canShare({ files: files })) {
+      $("fHow").innerHTML = "Pick <b>Messages</b>, then tap <b>" + esc(job.n) + "</b>'s chat (the newest one, at the top).";
+      navigator.share({ files: files }).catch(function () { $("eF").textContent = "Share was cancelled. Tap 2 again."; });
+    } else $("fHow").textContent = "This phone can't attach the photos from here: in the customer's chat, tap the 📎 and add them from the gallery.";
   };
   $("fOffice").onclick = function () {
     var files = shots.filter(Boolean), got = files.length;
