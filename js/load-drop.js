@@ -155,10 +155,11 @@
     var driver = C.DRIVER_URL + "#j=" + LD.pack(job);
     var pilePins = pl.map(function (p, i) { return "Pile " + (i + 1) + ": " + LD.gm(p[0], p[1]); }).join("\n");
     var cautionPins = cl.map(function (c) { return "CAUTION (" + (c[2] || "see map") + "): " + LD.gm(c[0], c[1]); }).join("\n");
-    // Short, friendly text (every pin is in the driver link and the job sheet). Links go last.
-    var t = "Hi Diehls Trucking! Here are my drop spots 🚩\n" + job.n + " · " + job.p + "\n" + job.a + "\n" + pl.length + " of " + loads + " loads marked" +
-      (cl.length ? "\n⚠️ Watch out: " + cl.map(function (c) { return c[2] || "see map"; }).join("; ") : "") + (job.t ? "\nNotes: " + job.t : "") +
-      "\nJob " + id + "\n\nMap of my flags: " + LD.route(pl) + "\n\nDriver link: " + driver;
+    // Short text, no links: long links get dropped by carrier spam filters. The full map + driver link
+    // are already in the job sheet and the office email alert.
+    var t = "Hi Diehls Trucking! I just sent my drop spots on Load Drop.\n" + job.n + " - " + job.p + "\n" + job.a + "\n" +
+      loads + " load" + (loads == 1 ? "" : "s") + ", " + pl.length + " flag" + (pl.length == 1 ? "" : "s") + " on the map" +
+      (cl.length ? "\nWatch out: " + cl.map(function (c) { return c[2] || "see map"; }).join("; ") : "") + "\nJob " + id;
     LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, loads: loads,
       piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: job.t, driver_link: driver });
     last = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent(t);
