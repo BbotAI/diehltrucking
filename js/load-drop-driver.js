@@ -139,13 +139,16 @@
     var files = shots.filter(Boolean), got = files.length;
     var t = "JOB DONE ✅ " + (job.id ? job.id + " " : "") + job.n + " " + job.p + "\n" + job.a + "\n" + job.pl.length + " of " + job.l + " loads on the flags · " + got + " photo" + (got === 1 ? "" : "s") + "\n" +
       ($("dNote").value.trim() ? "Note: " + $("dNote").value.trim() + "\n" : "") + LD.when();
-    var sms = function () { location.href = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent(t); };
+    var sms = function (line) { location.href = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent(t + (line ? "\n" + line : "")); };
     if (!C.WEBHOOK) { sms(); return; }
-    $("fUp").textContent = got ? "Uploading " + got + " photo" + (got > 1 ? "s" : "") + "..." : "Saving...";
+    // Upload first (the page must stay open for the photos), then the office always gets the text too.
+    $("fOffice").disabled = true;
+    $("fUp").textContent = got ? "Uploading " + got + " photo" + (got > 1 ? "s" : "") + "... keep this page open" : "Saving...";
     LD.post({ action: "job_done", job_id: job.id || "", name: job.n, phone: job.p, address: job.a, loads: job.l, piles_delivered: job.pl.length,
       done_at: LD.when(), driver_note: $("dNote").value.trim() }, files).then(function (ok) {
-      if (ok) { $("fUp").textContent = "Saved ✅ The office has it."; try { sessionStorage.removeItem(skey()); } catch (e) { } }
-      else { $("fUp").textContent = "Couldn't upload. Opening a text to the office instead."; sms(); }
+      $("fOffice").disabled = false;
+      if (ok) { $("fUp").textContent = "Saved to the job sheet ✅ Now just tap send on the text."; try { sessionStorage.removeItem(skey()); } catch (e) { } sms("📋 Saved to the job sheet" + (got ? " + photos" : "")); }
+      else { $("fUp").textContent = "Couldn't upload (weak signal?). The text still goes to the office: keep the photos on this phone."; sms("⚠️ Did NOT save to the sheet: photos are on the driver's phone"); }
     });
   };
 })();

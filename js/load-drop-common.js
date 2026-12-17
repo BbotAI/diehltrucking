@@ -1,8 +1,8 @@
 /* Load Drop: shared bits for the customer + driver pages. */
 var LD = (function () {
   var C = {
-    WEBHOOK: "",                       // Make.com "Diehls Drop It" webhook. Empty = text-message only (no Sheet yet).
-    KEY: "",                           // shared word, checked by the Make filter
+    WEBHOOK: "https://hook.us2.make.com/p7u2wlnqc6ghjgstiegdc6wb855dpvbt", // Make.com "Diehls Drop It" -> Jobs sheet + photo folders
+    KEY: "rockpile",                   // shared word for the Make filter (a junk filter, not a password)
     OFFICE_SMS: "+17855777695",
     REVIEW_URL: "https://g.page/r/CSOBnuelj3ykEBM/review",
     DRIVER_URL: "https://diehltrucking.com/load-drop-driver.html",
@@ -35,7 +35,8 @@ var LD = (function () {
     (files || []).forEach(function (f, i) { if (f) fd.append("photo" + (i + 1), f, f.name); });
     var ctl = window.AbortController ? new AbortController() : null;
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, files && files.length ? 60000 : 8000);
-    return fetch(C.WEBHOOK, { method: "POST", body: fd, signal: ctl ? ctl.signal : undefined })
+    // keepalive (text-only posts) lets the request finish even when the page hands off to the Messages app
+    return fetch(C.WEBHOOK, { method: "POST", body: fd, keepalive: !(files && files.length), signal: ctl ? ctl.signal : undefined })
       .then(function (r) { clearTimeout(t); return r.ok; })
       .catch(function () { clearTimeout(t); return false; });
   }
