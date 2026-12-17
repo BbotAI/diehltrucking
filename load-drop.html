@@ -19,7 +19,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-  <link rel="stylesheet" href="/css/load-drop.css?v=5">
+  <link rel="stylesheet" href="/css/load-drop.css?v=6">
 </head>
 <body>
 <header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD <span>DROP</span></h1></header>
@@ -27,7 +27,12 @@
 <main>
 <section class="step on" id="s1">
   <h2>Show us where to dump your load</h2>
-  <p class="hint">3 quick steps. You tap the map where each load goes, so our driver drops it right where you want it.</p>
+  <p class="hint">Welcome to Load Drop! Mark exactly where you want each load, and our driver drops it right on your flag. Here's how it works:</p>
+  <ol class="how">
+    <li><b>Fill out your info</b> below. Not sure how many loads? Try our <a href="/load-calculator.html" target="_blank" rel="noopener">load calculator</a>.</li>
+    <li><b>Mark your spots.</b> Next you'll see your place from above. Tap <b>🚩 Pile</b> where each load goes, and <b>⚠️ Caution</b> on anything to stay away from (power lines, septic, soft ground).</li>
+    <li><b>Check and send.</b> Look over your details and tap Send. Your phone opens a short text to us: just hit send. Left an email? You'll get a confirmation email too.</li>
+  </ol>
   <div class="heads price">
     <p><b>💲 Got your price yet?</b></p>
     <p>Rock and fuel prices change, so we quote every load fresh. <b>Call or text us for today's price</b> before you fill this out.</p>
@@ -36,7 +41,7 @@
   </div>
   <label for="nm">Your name</label><input id="nm" autocomplete="name">
   <label for="ph">Phone <span class="opt">(so we can text you when it's delivered)</span></label><input id="ph" type="tel" autocomplete="tel">
-  <label for="em">Email <span class="opt">(optional, for your receipt)</span></label><input id="em" type="email" autocomplete="email">
+  <label for="em">Email <span class="opt">(optional, we'll email you a confirmation)</span></label><input id="em" type="email" autocomplete="email">
   <label id="loadsLbl">How many loads?</label>
   <div class="count" role="group" aria-labelledby="loadsLbl"><button type="button" id="minus" aria-label="One less load">&minus;</button><output id="loads" aria-live="polite">5</output><button type="button" id="plus" aria-label="One more load">+</button></div>
   <p class="calc">Not sure how many loads? <a href="/load-calculator.html" target="_blank" rel="noopener">Use our load calculator 🧮</a></p>

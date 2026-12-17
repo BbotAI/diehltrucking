@@ -87,3 +87,4 @@ body.mapmode .top{display:none}
 .legal{font-size:.85rem;color:#5c574b;margin:18px 0 0;text-align:center}
 .callbtn{display:inline-block;margin:6px 6px 0 0;padding:10px 14px;border-radius:10px;background:var(--gold);color:#111;font-weight:700;text-decoration:none}
 .callbtn.ghostbtn{background:#fff;border:2px solid var(--gold)}
+.how{margin:6px 0 14px;padding-left:22px}.how li{margin:6px 0;line-height:1.45}.how a{color:var(--link);font-weight:700}
