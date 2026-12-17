@@ -82,3 +82,6 @@ body.mapmode .top{display:none}
 .req{color:#8a1c1c;font-size:.95rem}
 .heads{background:#FFF8E6;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;margin:16px 0}
 .heads p{margin:4px 0}
+.calc{margin:8px 0 4px;font-size:1rem}
+.calc a{color:var(--link,#6B4E00);font-weight:700}
+.legal{font-size:.85rem;color:#5c574b;margin:18px 0 0;text-align:center}
