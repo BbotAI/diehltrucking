@@ -113,8 +113,8 @@
     $("fTo").textContent = job.n + " (" + job.p + ")";
     $("fMsg").value = "Hi " + first + "! Your " + job.l + " load" + (job.l > 1 ? "s are" : " is") + " delivered right on your flags 🚩 Thank you for choosing Diehls Trucking!\n\n" +
       "If you're happy with how it turned out, a quick Google review helps our small business a ton ⭐\n" + C.REVIEW_URL;
-    $("fPh").textContent = got ? "📸 " + got + " labeled photo" + (got > 1 ? "s" : "") + " to send in step 2." : "No photos.";
-    $("fPics").hidden = !got; $("fHow").textContent = "";
+    $("fPh").textContent = got ? "📸 " + got + " labeled photo" + (got > 1 ? "s" : "") + " ready to send." : "No photos.";
+    $("picBox").hidden = !got; $("fHow").textContent = "";
     show("fin");
   };
   $("fBack").onclick = function () { show("drv"); };
@@ -124,7 +124,7 @@
   $("fSend").onclick = function () {
     $("eF").textContent = "";
     location.href = "sms:" + job.p.replace(/[^\d+]/g, "") + "?body=" + encodeURIComponent($("fMsg").value);
-    if (shots.filter(Boolean).length) $("fHow").innerHTML = "Text sent? Now tap <b>2. Send the photos</b>.";
+    $("fHow").innerHTML = shots.filter(Boolean).length ? "Text sent? Now step <b>2. Send the photos</b>." : "Text sent? Last step: <b>3. LOAD DONE</b> 👇";
   };
   $("fPics").onclick = function () {
     var files = shots.filter(Boolean);
@@ -132,7 +132,7 @@
     if (!files.length) { $("fHow").textContent = "No photos were taken on this job."; return; }
     if (navigator.canShare && navigator.canShare({ files: files })) {
       $("fHow").innerHTML = "Pick <b>Messages</b>, then tap <b>" + esc(job.n) + "</b>'s chat (the newest one, at the top).";
-      navigator.share({ files: files }).catch(function () { $("eF").textContent = "Share was cancelled. Tap 2 again."; });
+      navigator.share({ files: files }).then(function () { $("fHow").innerHTML = "Photos sent? Last step: <b>3. LOAD DONE</b> 👇"; }).catch(function () { $("eF").textContent = "Share was cancelled. Tap Send the photos again."; });
     } else $("fHow").textContent = "This phone can't attach the photos from here: in the customer's chat, tap the 📎 and add them from the gallery.";
   };
   $("fOffice").onclick = function () {

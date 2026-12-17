@@ -75,3 +75,10 @@ body.mapmode .top{display:none}
 #camv video{flex:1;min-height:0;width:100%;object-fit:contain;background:#111;border-radius:10px}
 #camv .row{display:flex;gap:8px}#camv .row button{flex:1;min-height:64px;font-size:1.15rem}
 #camv #camApp{min-height:44px;font-size:.95rem;background:#222;color:#eee}
+.stepbox{border:2px solid var(--line);border-radius:14px;padding:14px;margin:14px 0;background:#fff}
+.stepbox h3{margin:0 0 6px;font-size:1.25rem}
+.stepbox .big{margin-top:10px}
+.stepbox.must{border-color:var(--gold);background:#FFF8E6}
+.req{color:#8a1c1c;font-size:.95rem}
+.heads{background:#FFF8E6;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;margin:16px 0}
+.heads p{margin:4px 0}

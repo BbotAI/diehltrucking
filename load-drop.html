@@ -9,7 +9,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-  <link rel="stylesheet" href="/css/load-drop.css?v=1">
+  <link rel="stylesheet" href="/css/load-drop.css?v=3">
 </head>
 <body>
 <header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD <span>DROP</span></h1></header>
@@ -48,7 +48,11 @@
   <label for="nt">Anything else our driver should know?</label>
   <textarea id="nt" rows="3"></textarea>
   <p class="fine">Our driver will dump on your flags. If a spot isn't safe for the truck (power lines, low branches, soft ground), our driver will use the closest safe spot and let you know.</p>
-  <p class="hint">Tapping the green button opens a text message to Diehls Trucking with your map. Just tap your phone's <b>send arrow</b> &#10148;</p>
+  <div class="heads">
+    <p><b>📱 Heads up: one more tap</b></p>
+    <p>The green button opens a text message to Diehls Trucking. It will have some long links in it: <b>that's your map</b>, so our driver can find your flags. Don't change anything.</p>
+    <p>Just tap your phone's <b>send arrow</b> &#10148; and you're done.</p>
+  </div>
   <button type="button" class="big go" id="send">Send to Diehls Trucking &#10003;</button>
   <button type="button" class="big ghost" id="edit">&lsaquo; Change my flags</button>
 </section>
@@ -72,6 +76,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script src="/js/load-drop-common.js?v=2"></script>
-<script src="/js/load-drop.js?v=1"></script>
+<script src="/js/load-drop.js?v=2"></script>
 </body>
 </html>

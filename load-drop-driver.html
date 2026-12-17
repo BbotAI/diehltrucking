@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0D0D0D">
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-  <link rel="stylesheet" href="/css/load-drop.css?v=2">
+  <link rel="stylesheet" href="/css/load-drop.css?v=3">
 </head>
 <body>
 <header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD DROP <span>DRIVER</span></h1></header>
@@ -33,18 +33,28 @@
 </section>
 
 <section class="step" id="fin">
-  <h2>Check the text, then send</h2>
-  <p class="hint">This goes to the customer. Make sure the load count is right.</p>
-  <label for="fMsg">Message to <span id="fTo"></span></label>
-  <textarea id="fMsg" rows="7"></textarea>
-  <p id="fPh" class="hint"></p>
-  <button type="button" class="big go" id="fSend">📤 1. Text the customer</button>
-  <button type="button" class="big go" id="fPics">📸 2. Send the photos</button>
+  <h2>Finish up: 3 steps</h2>
+  <div class="stepbox">
+    <h3>1. Text the customer</h3>
+    <p class="hint">Check the load count, then tap the button and hit send in Messages.</p>
+    <label for="fMsg">Message to <span id="fTo"></span></label>
+    <textarea id="fMsg" rows="7"></textarea>
+    <button type="button" class="big go" id="fSend">📤 Text the customer</button>
+  </div>
+  <div class="stepbox" id="picBox">
+    <h3>2. Send the photos</h3>
+    <p id="fPh" class="hint"></p>
+    <button type="button" class="big go" id="fPics">📸 Send the photos</button>
+  </div>
   <p class="hint" id="fHow" aria-live="polite"></p>
-  <label for="dNote">Note for the office <span class="opt">(optional)</span></label>
-  <textarea id="dNote" rows="2"></textarea>
-  <button type="button" class="big" id="fOffice">✅ Tell the office: job done</button>
-  <p class="hint" id="fUp" aria-live="polite"></p>
+  <div class="stepbox must">
+    <h3>3. LOAD DONE <span class="req">(required)</span></h3>
+    <p class="hint">Saves this job and the photos to the office sheet, then texts the office. The job isn't closed until you tap this.</p>
+    <label for="dNote">Note for the office <span class="opt">(optional: moved a pile, soft spot, etc.)</span></label>
+    <textarea id="dNote" rows="2"></textarea>
+    <button type="button" class="big" id="fOffice">✅ LOAD DONE: tell the office</button>
+    <p class="hint" id="fUp" aria-live="polite"></p>
+  </div>
   <button type="button" class="big ghost" id="fBack">&lsaquo; Back to the piles</button>
   <div class="err" id="eF" role="alert"></div>
 </section>
@@ -59,6 +69,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script src="/js/load-drop-common.js?v=2"></script>
-<script src="/js/load-drop-driver.js?v=4"></script>
+<script src="/js/load-drop-driver.js?v=5"></script>
 </body>
 </html>
