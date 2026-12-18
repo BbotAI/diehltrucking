@@ -7,11 +7,47 @@
 
   function show(id) { ["none", "drv", "fin"].forEach(function (s) { $(s).classList.toggle("on", s === id); }); window.scrollTo(0, 0); }
 
-  // Android often reloads the page while the camera is open: the job stays in the hash and the
-  // stamped photos are kept in sessionStorage, so a reload comes straight back with nothing lost.
+  // Photos are saved on the phone the moment they're taken (IndexedDB: big files, shared by every tab of
+  // this site, survives the phone killing the tab). Minimize, lock the phone, or reopen the driver link from
+  // the email/text: the photos come right back. Cleared once LOAD DONE saves to the job sheet.
+  // (sessionStorage kept as a backup for browsers without IndexedDB.)
   function skey() { return "loaddrop_shots_" + (job.id || job.ts); }
-  function saveShots() { try { sessionStorage.setItem(skey(), JSON.stringify(shots.map(function (f) { return f ? f.url : null; }))); } catch (e) { } }
-  function loadShots() { try { JSON.parse(sessionStorage.getItem(skey()) || "[]").forEach(function (u, i) { if (u) shots[i] = toFile(u, i); }); } catch (e) { } }
+  var DB = null;
+  function db(cb) {
+    if (DB) return cb(DB);
+    try {
+      var r = indexedDB.open("loaddrop", 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore("shots"); };
+      r.onsuccess = function () { DB = r.result; cb(DB); };
+      r.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
+  function urls() { return shots.map(function (f) { return f ? f.url : null; }); }
+  function saveShots() {
+    try { sessionStorage.setItem(skey(), JSON.stringify(urls())); } catch (e) { }
+    db(function (d) { if (!d) return; try { d.transaction("shots", "readwrite").objectStore("shots").put({ at: Date.now(), u: urls() }, skey()); } catch (e) { } });
+  }
+  function clearShots() {
+    try { sessionStorage.removeItem(skey()); } catch (e) { }
+    db(function (d) { if (!d) return; try { d.transaction("shots", "readwrite").objectStore("shots").delete(skey()); } catch (e) { } });
+  }
+  function loadShots(done) {
+    try { JSON.parse(sessionStorage.getItem(skey()) || "[]").forEach(function (u, i) { if (u) shots[i] = toFile(u, i); }); } catch (e) { }
+    db(function (d) {
+      if (!d) return done();
+      try {
+        var st = d.transaction("shots", "readwrite").objectStore("shots"), g = st.get(skey());
+        g.onsuccess = function () {
+          var v = g.result, n = 0;
+          if (v && v.u) v.u.forEach(function (u, i) { if (u && !shots[i]) { shots[i] = toFile(u, i); n++; } });
+          done(n);
+        };
+        g.onerror = function () { done(); };
+        // tidy up: drop photos from jobs older than 14 days
+        st.openCursor().onsuccess = function (e) { var c = e.target.result; if (!c) return; if (c.value && c.value.at < Date.now() - 14 * 864e5) c.delete(); c.continue(); };
+      } catch (e) { done(); }
+    });
+  }
   function toFile(url, i) {
     var b = atob(url.split(",")[1]), a = new Uint8Array(b.length);
     for (var k = 0; k < b.length; k++) a[k] = b.charCodeAt(k);
@@ -21,7 +57,6 @@
   try { if (location.hash.indexOf("#j=") === 0) job = LD.unpack(location.hash.slice(3)); } catch (e) { job = null; }
   if (!job || !job.pl || !job.pl.length) return;   // "missing its job" screen stays
 
-  loadShots();
   show("drv");
   var plural = job.l > 1 ? "s" : "";
   $("dTitle").textContent = job.n + ": " + job.l + " load" + plural + (job.id ? " (" + job.id + ")" : "");
@@ -43,6 +78,7 @@
     }).join("");
   }
   drawPiles();
+  loadShots(function (n) { drawPiles(); if (n) msg("📸 " + n + " photo" + (n > 1 ? "s" : "") + " restored from earlier. Nothing lost 👍"); });
   $("dPiles").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.go != null) { var p = job.pl[+b.dataset.go]; location.href = "https://www.google.com/maps/dir/?api=1&destination=" + p[0] + "," + p[1]; }
@@ -147,7 +183,7 @@
     LD.post({ action: "job_done", job_id: job.id || "", name: job.n, phone: job.p, address: job.a, loads: job.l, piles_delivered: job.pl.length,
       done_at: LD.when(), driver_note: $("dNote").value.trim() }, files).then(function (ok) {
       $("fOffice").disabled = false;
-      if (ok) { $("fUp").textContent = "Saved to the job sheet ✅ Now just tap send on the text."; try { sessionStorage.removeItem(skey()); } catch (e) { } sms("📋 Saved to the job sheet" + (got ? " + photos" : "")); }
+      if (ok) { $("fUp").textContent = "Saved to the job sheet ✅ Now just tap send on the text."; clearShots(); sms("📋 Saved to the job sheet" + (got ? " + photos" : "")); }
       else { $("fUp").textContent = "Couldn't upload (weak signal?). The text still goes to the office: keep the photos on this phone."; sms("⚠️ Did NOT save to the sheet: photos are on the driver's phone"); }
     });
   };
