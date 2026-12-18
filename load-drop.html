@@ -19,7 +19,7 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-  <link rel="stylesheet" href="/css/load-drop.css?v=6">
+  <link rel="stylesheet" href="/css/load-drop.css?v=7">
 </head>
 <body>
 <header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD <span>DROP</span></h1></header>
@@ -31,7 +31,7 @@
   <ol class="how">
     <li><b>Fill out your info</b> below. Not sure how many loads? Try our <a href="/load-calculator.html" target="_blank" rel="noopener">load calculator</a>.</li>
     <li><b>Mark your spots.</b> Next you'll see your place from above. Tap <b>🚩 Pile</b> where each load goes, and <b>⚠️ Caution</b> on anything to stay away from (power lines, septic, soft ground).</li>
-    <li><b>Check and send.</b> Look over your details and tap Send. Your phone opens a short text to us: just hit send. Left an email? You'll get a confirmation email too.</li>
+    <li><b>Check and send.</b> Look over your details and tap Send. That's it: we'll email you a confirmation right away.</li>
   </ol>
   <div class="heads price">
     <p><b>💲 Got your price yet?</b></p>
@@ -41,7 +41,9 @@
   </div>
   <label for="nm">Your name</label><input id="nm" autocomplete="name">
   <label for="ph">Phone <span class="opt">(so we can text you when it's delivered)</span></label><input id="ph" type="tel" autocomplete="tel">
-  <label for="em">Email <span class="opt">(optional, we'll email you a confirmation)</span></label><input id="em" type="email" autocomplete="email">
+  <div id="emwrap"><label for="em">Email <span class="opt">(we'll email you a confirmation)</span></label><input id="em" type="email" autocomplete="email" inputmode="email"></div>
+  <p class="noem" id="noemTxt" hidden>👍 No problem. We'll call or text you at your phone number to confirm.</p>
+  <button type="button" class="linkbtn" id="noem">No email? We'll text you instead</button>
   <label id="loadsLbl">How many loads?</label>
   <div class="count" role="group" aria-labelledby="loadsLbl"><button type="button" id="minus" aria-label="One less load">&minus;</button><output id="loads" aria-live="polite">5</output><button type="button" id="plus" aria-label="One more load">+</button></div>
   <p class="calc">Not sure how many loads? <a href="/load-calculator.html" target="_blank" rel="noopener">Use our load calculator 🧮</a></p>
@@ -71,23 +73,26 @@
   <label for="nt">Anything else our driver should know?</label>
   <textarea id="nt" rows="3"></textarea>
   <p class="fine">Our driver will dump on your flags. If a spot isn't safe for the truck (power lines, low branches, soft ground), our driver will use the closest safe spot and let you know.</p>
-  <div class="heads">
-    <p><b>📱 Heads up: one more tap</b></p>
-    <p>The green button opens a short text to Diehls Trucking with your name, address and job number. Your map is already on its way to us.</p>
-    <p>Just tap your phone's <b>send arrow</b> &#10148; and you're done.</p>
-  </div>
+  <div class="err" id="e3" role="alert"></div>
   <button type="button" class="big go" id="send">Send to Diehls Trucking &#10003;</button>
   <button type="button" class="big ghost" id="edit">&lsaquo; Change my flags</button>
-  <p class="legal">Msg &amp; data rates may apply. We only use your info to deliver your order: never sold or shared.</p>
+  <p class="legal">We only use your info to deliver your order: never sold or shared.</p>
 </section>
 
 <section class="step" id="s4">
-  <h2>Thank you! 🚛</h2>
-  <p>Once you've tapped send on the text message, you're all set. Your drop spots are on their way to Diehls Trucking.</p>
-  <div class="sum"><p>🚩 We'll dump on your flags.</p><p>📞 Questions or a change? Call or text <a href="tel:+17855777695">785-577-7695</a>.</p><p id="jobRef"></p></div>
-  <p class="hint">Didn't send? Tap below to open the text again.</p>
-  <button type="button" class="big ghost" id="again">Open the text message again</button>
-  <p class="hint" style="margin-top:18px">You can close this page now.</p>
+  <h2 id="okH">✅ Got it, thank you!</h2>
+  <p id="okMsg">Your drop spots are in. Diehls Trucking has your map and we'll reach out to set your delivery day.</p>
+  <div class="sum"><p>🚩 Our driver will dump right on your flags.</p><p>📞 Questions or a change? Call or text <a href="tel:+17855777695">785-577-7695</a>.</p><p id="jobRef"></p></div>
+  <a class="callbtn" href="tel:+17855777695">📞 Call us</a> <a class="callbtn ghostbtn" href="sms:+17855777695">💬 Text us</a>
+  <p class="hint" style="margin-top:18px">You're all set. You can close this page now.</p>
+</section>
+
+<section class="step" id="s5">
+  <h2>Hmm, that didn't go through</h2>
+  <p>Your drop spots didn't reach us (usually a weak signal). Nothing is lost: your flags are still here.</p>
+  <button type="button" class="big go" id="retry">Try again &#8635;</button>
+  <p class="hint" style="margin-top:14px">Still not working? Give us a call or text and we'll take it from there.</p>
+  <a class="callbtn" href="tel:+17855777695">📞 Call 785-577-7695</a> <a class="callbtn ghostbtn" id="failSms" href="sms:+17855777695">💬 Text us</a>
 </section>
 
 <div id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div>
@@ -100,6 +105,6 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script src="/js/load-drop-common.js?v=2"></script>
-<script src="/js/load-drop.js?v=3"></script>
+<script src="/js/load-drop.js?v=4"></script>
 </body>
 </html>

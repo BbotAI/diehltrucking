@@ -4,7 +4,13 @@
   // hint text set here (the site test bans the word in HTML)
   $("ad").setAttribute("place"+"holder", 'Start typing your address...'); $("nt").setAttribute("place"+"holder", 'Gate code, call when close, dog in the yard...'); $("mnote").setAttribute("place"+"holder", 'Septic lateral lines, soft spot, low wire...');
   var loads = 5, tool = "p", map = null, editing = null, picked = null, st = null, ft = null, last = "";
-  var pins = [], lines = [];
+  var pins = [], lines = [], noEmail = false, EMAIL = /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i;
+  $("noem").onclick = function () {
+    noEmail = !noEmail;
+    $("emwrap").hidden = noEmail; $("noemTxt").hidden = !noEmail;
+    $("noem").textContent = noEmail ? "Have an email after all? Add it" : "No email? We'll text you instead";
+    if (noEmail) $("em").value = "";
+  };
 
   var q = /[?&]loads=(\d+)/.exec(location.search);
   if (q) loads = Math.min(60, Math.max(1, +q[1]));
@@ -13,7 +19,7 @@
   $("plus").onclick = function () { loads = Math.min(60, loads + 1); $("loads").value = loads; status(); };
 
   function show(id) {
-    ["s1", "s3", "s4"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
+    ["s1", "s3", "s4", "s5"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
     $("mapwrap").classList.toggle("on", id === "map");
     document.body.classList.toggle("mapmode", id === "map");
     if (id === "map" && map) setTimeout(function () { map.invalidateSize(); }, 50);
@@ -53,6 +59,7 @@
     var ad = $("ad").value.trim();
     $("e1").textContent = ""; sug([]);
     if (!$("nm").value.trim() || !ad || $("ph").value.replace(/\D/g, "").length < 10) { $("e1").textContent = "Please fill in your name, phone and address."; return; }
+    if (!noEmail && !EMAIL.test($("em").value.trim())) { $("e1").textContent = "Please add your email so we can send your confirmation (or tap \"No email? We'll text you instead\")."; return; }
     $("find").textContent = "Finding your place...";
     locate(picked ? picked.text : ad, picked && picked.magicKey)
       .then(function (loc) { openMap(loc.y, loc.x, 19); })
@@ -133,7 +140,9 @@
   $("next").onclick = function () {
     var ps = piles(), cs = cautions();
     if (!ps.length) { flash("Tap the map to place at least one 🚩 pile."); return; }
-    $("sum").innerHTML = "<p><b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + ($("em").value.trim() ? " &middot; " + esc($("em").value.trim()) : "") + "</p><p>" + esc($("ad").value) + "</p>" +
+    $("sum").innerHTML = "<p><b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + "</p>" +
+      (noEmail ? "<p>📱 No email: we'll call or text you to confirm</p>" : "<p>📧 Confirmation goes to <b>" + esc($("em").value.trim()) + "</b> <span class=\"opt\">(typo? tap Back on the map to fix it)</span></p>") +
+      "<p>" + esc($("ad").value) + "</p>" +
       "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked</p>" +
       (cs.length ? "<p>⚠️ " + cs.map(function (c) { return esc(c.note || "Caution"); }).join("; ") + "</p>" : "");
     show("s3");
@@ -146,26 +155,36 @@
     return "D" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + r;
   }
 
-  $("send").onclick = function () {
+  var sent = null;   // the job we built, kept so "Try again" re-sends the same job number
+  function send() {
     if ($("hp").value) return;   // bot
-    var ps = piles(), cs = cautions(), id = jobId();
+    var ps = piles(), cs = cautions(), id = sent ? sent.id : jobId();
     var pl = ps.map(function (p) { var g = p.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6)]; });
     var cl = cs.map(function (c) { var g = c.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6), c.note || ""]; });
-    var job = { id: id, n: $("nm").value.trim(), p: $("ph").value.trim(), e: $("em").value.trim(), a: $("ad").value.trim(), l: loads, pl: pl, c: cl, t: $("nt").value.trim(), ts: Date.now() };
+    var job = { id: id, n: $("nm").value.trim(), p: $("ph").value.trim(), e: noEmail ? "" : $("em").value.trim(), a: $("ad").value.trim(), l: loads, pl: pl, c: cl, t: $("nt").value.trim(), ts: sent ? sent.ts : Date.now() };
+    sent = job;
     var driver = C.DRIVER_URL + "#j=" + LD.pack(job);
     var pilePins = pl.map(function (p, i) { return "Pile " + (i + 1) + ": " + LD.gm(p[0], p[1]); }).join("\n");
     var cautionPins = cl.map(function (c) { return "CAUTION (" + (c[2] || "see map") + "): " + LD.gm(c[0], c[1]); }).join("\n");
-    // Short text, no links: long links get dropped by carrier spam filters. The full map + driver link
-    // are already in the job sheet and the office email alert.
-    var t = "Hi Diehls Trucking! I just sent my drop spots on Load Drop.\n" + job.n + " - " + job.p + "\n" + job.a + "\n" +
-      loads + " load" + (loads == 1 ? "" : "s") + ", " + pl.length + " flag" + (pl.length == 1 ? "" : "s") + " on the map" +
-      (cl.length ? "\nWatch out: " + cl.map(function (c) { return c[2] || "see map"; }).join("; ") : "") + "\nJob " + id;
+    var notes = (noEmail ? "[NO EMAIL: call or text to confirm] " : "") + job.t;
+    $("send").disabled = $("retry").disabled = true; $("send").textContent = "Sending..."; $("retry").textContent = "Sending..."; $("e3").textContent = "";
     LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, loads: loads,
-      piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: job.t, driver_link: driver });
-    last = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent(t);
-    $("jobRef").textContent = "Your job number: " + id;
-    show("s4");
-    location.href = last;
-  };
-  $("again").onclick = function () { if (last) location.href = last; };
+      piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: notes, driver_link: driver })
+      .then(function (ok) {
+        $("send").disabled = $("retry").disabled = false; $("send").innerHTML = "Send to Diehls Trucking &#10003;"; $("retry").innerHTML = "Try again &#8635;";
+        if (!ok) {
+          $("failSms").href = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent("Hi Diehls Trucking, Load Drop didn't go through for me. " + job.n + " - " + job.p + " - " + job.a + " - " + loads + " load" + (loads == 1 ? "" : "s") + ". Job " + id);
+          show("s5"); return;
+        }
+        var first = job.n.split(" ")[0];
+        $("okH").textContent = "✅ Got it, " + first + "!";
+        $("okMsg").innerHTML = noEmail
+          ? "Your drop spots are in. We'll call or text you at <b>" + esc(job.p) + "</b> to confirm and set your delivery day."
+          : "Your drop spots are in. A confirmation email is on its way to <b>" + esc(job.e) + "</b>. We'll reach out to set your delivery day.";
+        $("jobRef").textContent = "Your job number: " + id;
+        show("s4");
+      });
+  }
+  $("send").onclick = send;
+  $("retry").onclick = send;
 })();
