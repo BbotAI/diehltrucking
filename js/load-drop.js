@@ -151,7 +151,7 @@
 
   function jobId() {
     var d = new Date(), p = function (n) { return ("0" + n).slice(-2); }, a = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", r = "";
-    for (var i = 0; i < 4; i++) r += a[Math.floor(Math.random() * a.length)];
+    for (var i = 0; i < 6; i++) r += a[Math.floor(Math.random() * a.length)];   // 6 of 32 = ~1 billion per day, no repeats in a rush
     return "D" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + r;
   }
 
