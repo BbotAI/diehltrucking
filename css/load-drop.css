@@ -92,3 +92,20 @@ body.mapmode .top{display:none}
 .linkbtn{background:none;border:0;padding:6px 0;margin:2px 0 4px;color:#7a5c0e;font:inherit;font-size:.92rem;text-decoration:underline;cursor:pointer;text-align:left}
 .noem{margin:8px 0 2px;font-size:.95rem}
 [hidden]{display:none!important}
+/* customer form polish (12/19): cards, welcome, numbered steps, review card. Driver page untouched. */
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:16px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.ctitle+label{margin-top:6px}
+.ctitle{margin:0 0 4px;font-size:1.15rem;font-weight:800}
+.welcome{border-top:5px solid var(--gold)}
+.welcome h2{font-size:1.55rem}
+#s1 .how{list-style:none;padding:0;counter-reset:st;margin:10px 0 12px}
+#s1 .how li{counter-increment:st;position:relative;padding-left:44px;margin:12px 0}
+#s1 .how li::before{content:counter(st);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--black);color:var(--gold);font-weight:800;display:grid;place-items:center}
+.howlink{display:inline-block;font-weight:700;font-size:.98rem;color:var(--link)}
+.heads.price{border-radius:16px;padding:14px 16px}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btnrow .callbtn{margin:0;flex:1 1 auto;text-align:center;padding:12px 12px;white-space:nowrap}
+#s3 .sum{background:#fff;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:16px;padding:6px 16px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+#s3 .sum p{margin:0;padding:11px 0;border-bottom:1px solid #eee5d3}
+#s3 .sum p:last-child{border-bottom:0}
+#s3 #send{min-height:64px;font-size:1.25rem;box-shadow:0 4px 12px rgba(30,122,53,.3)}

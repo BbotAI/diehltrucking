@@ -140,9 +140,9 @@
   $("next").onclick = function () {
     var ps = piles(), cs = cautions();
     if (!ps.length) { flash("Tap the map to place at least one 🚩 pile."); return; }
-    $("sum").innerHTML = "<p><b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + "</p>" +
+    $("sum").innerHTML = "<p>👤 <b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + "</p>" +
       (noEmail ? "<p>📱 No email: we'll call or text you to confirm</p>" : "<p>📧 Confirmation goes to <b>" + esc($("em").value.trim()) + "</b> <span class=\"opt\">(typo? tap Back on the map to fix it)</span></p>") +
-      "<p>" + esc($("ad").value) + "</p>" +
+      "<p>📍 " + esc($("ad").value) + "</p>" +
       "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked</p>" +
       (cs.length ? "<p>⚠️ " + cs.map(function (c) { return esc(c.note || "Caution"); }).join("; ") + "</p>" : "");
     show("s3");
