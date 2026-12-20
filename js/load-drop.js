@@ -158,6 +158,7 @@
   var sent = null;   // the job we built, kept so "Try again" re-sends the same job number
   function send() {
     if ($("hp").value) return;   // bot
+    if (window.horn) horn.prime();   // phones only allow sound that starts with a tap
     var ps = piles(), cs = cautions(), id = sent ? sent.id : jobId();
     var pl = ps.map(function (p) { var g = p.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6)]; });
     var cl = cs.map(function (c) { var g = c.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6), c.note || ""]; });
@@ -183,6 +184,7 @@
           : "Your drop spots are in. A confirmation email is on its way to <b>" + esc(job.e) + "</b>. We'll reach out to set your delivery day.";
         $("jobRef").textContent = "Your job number: " + id;
         show("s4");
+        if (window.horn) horn.honk();   // Kaleb's horn: the order is in (easter egg)
       });
   }
   $("send").onclick = send;
