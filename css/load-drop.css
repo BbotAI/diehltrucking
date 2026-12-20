@@ -109,3 +109,4 @@ body.mapmode .top{display:none}
 #s3 .sum p{margin:0;padding:11px 0;border-bottom:1px solid #eee5d3}
 #s3 .sum p:last-child{border-bottom:0}
 #s3 #send{min-height:64px;font-size:1.25rem;box-shadow:0 4px 12px rgba(30,122,53,.3)}
+.tons{margin:8px 0 2px;font-size:1.05rem}.tons b{font-size:1.15rem}

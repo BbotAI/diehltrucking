@@ -21,7 +21,7 @@
   <link rel="manifest" href="/load-drop.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Load Drop">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-  <link rel="stylesheet" href="/css/load-drop.css?v=8">
+  <link rel="stylesheet" href="/css/load-drop.css?v=9">
 </head>
 <body>
 <header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD <span>DROP</span></h1></header>
@@ -56,7 +56,8 @@
   <h3 class="ctitle">📍 Your delivery</h3>
   <label id="loadsLbl">How many loads?</label>
   <div class="count" role="group" aria-labelledby="loadsLbl"><button type="button" id="minus" aria-label="One less load">&minus;</button><output id="loads" aria-live="polite">5</output><button type="button" id="plus" aria-label="One more load">+</button></div>
-  <p class="calc">Not sure how many loads? <a href="/load-calculator.html" target="_blank" rel="noopener">Use our load calculator 🧮</a></p>
+  <p class="tons" id="tons" aria-live="polite"></p>
+  <p class="calc">Not sure how many loads? One load of millings covers about 250 ft of a 12 ft lane, 2 inches deep. <a href="/load-calculator.html" target="_blank" rel="noopener">Use our load calculator 🧮</a></p>
   <label for="ad">Delivery address</label>
   <div class="adwrap"><input id="ad" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><ul id="sug" role="listbox" aria-label="Address suggestions"></ul></div>
   </div>
@@ -118,6 +119,6 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
 <script src="/js/load-drop-common.js?v=2"></script>
 <script src="/js/horn.js?v=7"></script>
-<script src="/js/load-drop.js?v=8"></script>
+<script src="/js/load-drop.js?v=9"></script>
 </body>
 </html>

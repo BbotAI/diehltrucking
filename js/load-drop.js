@@ -14,9 +14,11 @@
 
   var q = /[?&]loads=(\d+)/.exec(location.search);
   if (q) loads = Math.min(60, Math.max(1, +q[1]));
-  $("loads").value = loads;
-  $("minus").onclick = function () { loads = Math.max(1, loads - 1); $("loads").value = loads; status(); };
-  $("plus").onclick = function () { loads = Math.min(60, loads + 1); $("loads").value = loads; status(); };
+  // ballpark tons under the counter (Kaleb 12/20: a load is about 24 tons, never exact on the scale)
+  function tons() { var el = $("tons"); if (el) el.innerHTML = "About <b>" + (loads * 24).toLocaleString() + " tons</b> <span class=\"opt\">(each pile = one semi end dump load, about 24 tons)</span>"; }
+  $("loads").value = loads; tons();
+  $("minus").onclick = function () { loads = Math.max(1, loads - 1); $("loads").value = loads; tons(); status(); };
+  $("plus").onclick = function () { loads = Math.min(60, loads + 1); $("loads").value = loads; tons(); status(); };
 
   function show(id) {
     ["s1", "s3", "s4", "s5"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
@@ -143,7 +145,7 @@
     $("sum").innerHTML = "<p>👤 <b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + "</p>" +
       (noEmail ? "<p>📱 No email: we'll call or text you to confirm</p>" : "<p>📧 Confirmation goes to <b>" + esc($("em").value.trim()) + "</b> <span class=\"opt\">(typo? tap Back on the map to fix it)</span></p>") +
       "<p>📍 " + esc($("ad").value) + "</p>" +
-      "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked</p>" +
+      "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked <span class=\"opt\">(about " + (loads * 24).toLocaleString() + " tons)</span></p>" +
       (cs.length ? "<p>⚠️ " + cs.map(function (c) { return esc(c.note || "Caution"); }).join("; ") + "</p>" : "");
     show("s3");
   };
