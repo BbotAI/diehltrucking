@@ -116,3 +116,4 @@ input,select,textarea{width:100%;font:inherit;padding:14px;border:2px solid #6b6
 @media(max-width:380px){.brand{font-size:1rem}.bar a{font-size:1rem}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.bar,.fab,.nav-toggle{display:none}}
+.shots{display:grid;gap:28px;grid-template-columns:repeat(3,1fr);margin-top:24px}.shots figure{margin:0}.shots img{width:100%;height:auto;border-radius:18px;border:6px solid #222;box-shadow:0 6px 18px rgba(0,0,0,.18)}.shots figcaption{margin-top:10px;font-size:.95rem;line-height:1.45}.shots figcaption strong{display:block;font-size:1.05rem;margin-bottom:2px}@media(max-width:700px){.shots{grid-template-columns:repeat(2,1fr);gap:16px}.shots figcaption{font-size:.88rem}}

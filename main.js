@@ -40,6 +40,12 @@
     var s = $('service'); if (s) s.value = rock ? 'Gravel and road rock' : 'Asphalt millings';
   }
 
+  // contact form: 'Request your Load Drop link' buttons
+  if (q.get('service') === 'load-drop') {
+    var sv = $('service'); if (sv) sv.value = 'Load Drop';
+    if (details && !details.value) details.value = "I'm interested in Load Drop (marking my drop spots on a map).\n";
+  }
+
   // contact form: send without leaving the page
   var form = $('contact-form');
   if (form && window.fetch) form.addEventListener('submit', function (e) {
