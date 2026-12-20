@@ -1,0 +1,16 @@
+{
+  "id": "/load-drop.html",
+  "name": "Load Drop by Diehls Trucking",
+  "short_name": "Load Drop",
+  "description": "Mark where each load goes. Our driver drops it right on your flag.",
+  "start_url": "/load-drop.html",
+  "scope": "/load-drop",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0D0D0D",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
