@@ -148,6 +148,7 @@
       "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked <span class=\"opt\">(about " + (loads * 24).toLocaleString() + " tons)</span></p>" +
       (cs.length ? "<p>⚠️ " + cs.map(function (c) { return esc(c.note || "Caution"); }).join("; ") + "</p>" : "");
     show("s3");
+    human($("ts3"));   // start the quiet "are you human" check while they read it over
   };
   $("edit").onclick = function () { show("map"); };
 
@@ -157,8 +158,26 @@
     return "D" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) + "-" + r;
   }
 
+  // Cloudflare Turnstile: usually invisible; shows a checkbox only if it isn't sure. A token works once, for ~5 min.
+  var wid = null, tok = "", tokAt = 0, tokWait = null;
+  function human(box) {
+    if (tok && Date.now() - tokAt < 240000) return Promise.resolve(tok);
+    if (tokWait) return tokWait;
+    tokWait = new Promise(function (res) {
+      var done = false, fin = function (t) { if (done) return; done = true; tokWait = null; tok = t || ""; tokAt = Date.now(); res(tok); };
+      if (!window.turnstile) return fin("");
+      try { if (wid !== null) turnstile.remove(wid); } catch (e) {}
+      try {
+        wid = turnstile.render(box, { sitekey: C.TS_KEY, appearance: "interaction-only", callback: fin,
+          "error-callback": function () { fin(""); return true; }, "timeout-callback": function () { fin(""); } });
+      } catch (e) { fin(""); }
+      setTimeout(function () { fin(""); }, 90000);
+    });
+    return tokWait;
+  }
+
   var sent = null;   // the job we built, kept so "Try again" re-sends the same job number
-  function send() {
+  function send(isRetry) {
     if ($("hp").value) return;   // bot
     if (window.horn) horn.prime();   // phones only allow sound that starts with a tap
     var ps = piles(), cs = cautions(), id = sent ? sent.id : jobId();
@@ -170,13 +189,17 @@
     var pilePins = pl.map(function (p, i) { return "Pile " + (i + 1) + ": " + LD.gm(p[0], p[1]); }).join("\n");
     var cautionPins = cl.map(function (c) { return "CAUTION (" + (c[2] || "see map") + "): " + LD.gm(c[0], c[1]); }).join("\n");
     var notes = (noEmail ? "[NO EMAIL: call or text to confirm] " : "") + job.t;
-    $("send").disabled = $("retry").disabled = true; $("send").textContent = "Sending..."; $("retry").textContent = "Sending..."; $("e3").textContent = "";
-    LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, loads: loads,
-      piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: notes, driver_link: driver })
-      .then(function (ok) {
+    $("send").disabled = $("retry").disabled = true; $("send").textContent = "Sending..."; $("retry").textContent = "Sending..."; $("e3").textContent = ""; $("e5").textContent = "";
+    human(isRetry === true ? $("ts5") : $("ts3")).then(function (t) {
+      tok = "";   // used up
+      return LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, loads: loads,
+      piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: notes, driver_link: driver, "cf-turnstile-response": t });
+    }).then(function (ok) {
         $("send").disabled = $("retry").disabled = false; $("send").innerHTML = "Send to Diehls Trucking &#10003;"; $("retry").innerHTML = "Try again &#8635;";
         if (!ok) {
           $("failSms").href = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent("Hi Diehls Trucking, Load Drop didn't go through for me. " + job.n + " - " + job.p + " - " + job.a + " - " + loads + " load" + (loads == 1 ? "" : "s") + ". Job " + id);
+          $("e5").textContent = LD.status === 429 ? "Too many tries from this connection. Please call or text us at 785-577-7695 and we'll take your order."
+            : LD.status === 403 ? "Our quick security check didn't finish. Tap Try again, or call or text us." : "";
           show("s5"); return;
         }
         var first = job.n.split(" ")[0];
@@ -189,6 +212,6 @@
         if (window.horn) horn.honk();   // Kaleb's horn: the order is in (easter egg)
       });
   }
-  $("send").onclick = send;
-  $("retry").onclick = send;
+  $("send").onclick = function () { send(false); };
+  $("retry").onclick = function () { send(true); };
 })();

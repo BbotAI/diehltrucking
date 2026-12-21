@@ -1,7 +1,8 @@
 /* Load Drop: shared bits for the customer + driver pages. */
 var LD = (function () {
   var C = {
-    WEBHOOK: "https://hook.us2.make.com/p7u2wlnqc6ghjgstiegdc6wb855dpvbt", // Make.com "Diehls Drop It" -> Jobs sheet + photo folders
+    WEBHOOK: "/api/drop",            // Cloudflare gatekeeper (checks + limits, then forwards to Make privately)
+    TS_KEY: location.hostname === "localhost" ? "1x00000000000000000000AA" : "0x4AAAAAAG559_BAVaInJ-xm",   // Turnstile human check (public site key)
     KEY: "rockpile",                   // shared word for the Make filter (a junk filter, not a password)
     OFFICE_SMS: "+17855777695",
     REVIEW_URL: "https://g.page/r/CSOBnuelj3ykEBM/review",
@@ -37,8 +38,8 @@ var LD = (function () {
     var t = setTimeout(function () { if (ctl) ctl.abort(); }, files && files.length ? 60000 : 8000);
     // keepalive (text-only posts) lets the request finish even when the page hands off to the Messages app
     return fetch(C.WEBHOOK, { method: "POST", body: fd, keepalive: !(files && files.length), signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { clearTimeout(t); return r.ok; })
-      .catch(function () { clearTimeout(t); return false; });
+      .then(function (r) { clearTimeout(t); LD.status = r.status; return r.ok; })
+      .catch(function () { clearTimeout(t); LD.status = 0; return false; });
   }
   return { C: C, $: $, esc: esc, pack: pack, unpack: unpack, icon: icon, tiles: tiles, when: when, gm: gm, route: route, post: post };
 })();
