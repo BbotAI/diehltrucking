@@ -12,6 +12,7 @@
       if (wid === null) {
         wid = turnstile.render($("hTs"), { sitekey: LD.C.TS_KEY, appearance: "interaction-only", size: "flexible",
           callback: function (t) { if (waiting) { var w = waiting; waiting = null; w(t); } },
+          "before-interactive-callback": function () { err.textContent = "One quick check: tap the box above, then it sends \u2714\ufe0f"; },
           "error-callback": function () { if (waiting) { var w = waiting; waiting = null; w(""); } } });
       }
       var t = turnstile.getResponse(wid);
