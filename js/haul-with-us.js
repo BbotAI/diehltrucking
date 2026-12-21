@@ -31,6 +31,7 @@
     if (val("hEmail") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val("hEmail"))) { err.textContent = "That email doesn't look right."; return; }
     if (!val("hTown")) { err.textContent = "Where are you based? A town is fine."; return; }
     if (!eq.length) { err.textContent = "Pick at least one: end dump, belly dump, side dump or dump truck."; return; }
+    if (window.horn) horn.prime();   // phones only allow sound that starts with a tap
     btn.disabled = true; btn.textContent = "Sending...";
     human().then(function (t) {
       var id = "C" + new Date().toISOString().slice(2, 10).replace(/-/g, "") + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
@@ -38,7 +39,8 @@
         phone: val("hPhone"), email: val("hEmail"), based_in: val("hTown"), equipment: eq.join(", "),
         trucks: val("hTrucks"), usdot: digits(val("hDot")), notes: val("hNotes"), "cf-turnstile-response": t });
     }).then(function (ok) {
-      if (ok) { f.hidden = true; $("hDone").hidden = false; $("hDone").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
+      if (ok) { if (window.horn) horn.honk();   // Kaleb's horn: welcome aboard
+        f.hidden = true; $("hDone").hidden = false; $("hDone").scrollIntoView({ behavior: "smooth", block: "center" }); return; }
       btn.disabled = false; btn.textContent = "Sign me up";
       if (wid !== null && window.turnstile) turnstile.reset(wid);
       err.textContent = LD.status === 429 ? "Too many tries. Please call or text 785-577-7695."
