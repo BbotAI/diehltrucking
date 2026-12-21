@@ -168,8 +168,9 @@
       if (!window.turnstile) return fin("");
       try { if (wid !== null) turnstile.remove(wid); } catch (e) {}
       try {
-        wid = turnstile.render(box, { sitekey: C.TS_KEY, appearance: "interaction-only", callback: fin,
-          "error-callback": function () { fin(""); return true; }, "timeout-callback": function () { fin(""); } });
+        wid = turnstile.render(box, { sitekey: C.TS_KEY, appearance: "interaction-only", size: "flexible", callback: fin,
+          "error-callback": function () { fin(""); return true; }, "timeout-callback": function () { fin(""); },
+          "before-interactive-callback": function () { var e = box.id === "ts5" ? $("e5") : $("e3"); e.textContent = "One quick check: tap the box above, then your order sends ✔️"; } });
       } catch (e) { fin(""); }
       setTimeout(function () { fin(""); }, 90000);
     });
