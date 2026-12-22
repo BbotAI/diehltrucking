@@ -145,6 +145,7 @@
     $("sum").innerHTML = "<p>👤 <b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + "</p>" +
       (noEmail ? "<p>📱 No email: we'll call or text you to confirm</p>" : "<p>📧 Confirmation goes to <b>" + esc($("em").value.trim()) + "</b> <span class=\"opt\">(typo? tap Back on the map to fix it)</span></p>") +
       "<p>📍 " + esc($("ad").value) + "</p>" +
+      "<p>🪨 " + ($("mat").value ? "<b>" + esc($("mat").value) + "</b>" : "Material: not sure yet, we'll help you pick") + "</p>" +
       "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked <span class=\"opt\">(about " + (loads * 24).toLocaleString() + " tons)</span></p>" +
       (cs.length ? "<p>⚠️ " + cs.map(function (c) { return esc(c.note || "Caution"); }).join("; ") + "</p>" : "");
     show("s3");
@@ -184,7 +185,7 @@
     var ps = piles(), cs = cautions(), id = sent ? sent.id : jobId();
     var pl = ps.map(function (p) { var g = p.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6)]; });
     var cl = cs.map(function (c) { var g = c.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6), c.note || ""]; });
-    var job = { id: id, n: $("nm").value.trim(), p: $("ph").value.trim(), e: noEmail ? "" : $("em").value.trim(), a: $("ad").value.trim(), l: loads, pl: pl, c: cl, t: $("nt").value.trim(), ts: sent ? sent.ts : Date.now() };
+    var job = { id: id, n: $("nm").value.trim(), p: $("ph").value.trim(), e: noEmail ? "" : $("em").value.trim(), a: $("ad").value.trim(), m: $("mat").value, l: loads, pl: pl, c: cl, t: $("nt").value.trim(), ts: sent ? sent.ts : Date.now() };
     sent = job;
     var driver = C.DRIVER_URL + "#j=" + LD.pack(job);
     var pilePins = pl.map(function (p, i) { return "Pile " + (i + 1) + ": " + LD.gm(p[0], p[1]); }).join("\n");
@@ -193,7 +194,7 @@
     $("send").disabled = $("retry").disabled = true; $("send").textContent = "Sending..."; $("retry").textContent = "Sending..."; $("e3").textContent = ""; $("e5").textContent = "";
     human(isRetry === true ? $("ts5") : $("ts3")).then(function (t) {
       tok = "";   // used up
-      return LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, loads: loads,
+      return LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, material: job.m || "Not sure yet", loads: loads,
       piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: notes, driver_link: driver, "cf-turnstile-response": t });
     }).then(function (ok) {
         $("send").disabled = $("retry").disabled = false; $("send").innerHTML = "Send to Diehls Trucking &#10003;"; $("retry").innerHTML = "Try again &#8635;";
