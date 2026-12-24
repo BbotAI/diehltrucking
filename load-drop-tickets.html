@@ -14,10 +14,11 @@
 <div class="card"><p class="lbl" style="margin-top:0">2. Scale ticket</p>
 <input type="file" id="cam" accept="image/*" capture="environment" class="hp" tabindex="-1" aria-label="Ticket photo"><button type="button" class="big shot" id="shoot">📸 Take a picture of the ticket</button><img id="pv" alt="Your ticket photo" hidden>
 <p class="hint" id="pvT" hidden>Can you read the numbers? If not, tap Retake.</p>
+<label for="trk">Truck number <span class="opt">(switched trucks? change it here)</span></label><input id="trk" autocomplete="off" maxlength="20">
 <label for="no">Ticket number</label><input id="no" autocomplete="off" maxlength="20">
 <div class="two"><div><label for="tn">Tons</label><input id="tn" inputmode="decimal" maxlength="6"></div><div><label for="tm">Drop time</label><input id="tm" type="time"></div></div></div>
 <div class="err" id="eT" role="alert"></div><button type="button" class="big go" id="sendT">✅ LOAD DROPPED: send ticket</button>
 <h3 class="ctitle" style="margin-top:22px">Your tickets on this job</h3><ul class="tl" id="mine"></ul></section>
 <section class="step" id="bad"><h2>This link is missing its job</h2><p>Call the office at <a href="tel:+17855777695">785-577-7695</a> for a new link.</p></section>
 <details class="note" style="margin:20px 16px 28px"><summary style="font-weight:700;padding:8px 0;cursor:pointer">📲 Keep this on your home screen</summary><p style="margin:6px 0"><b>iPhone (Safari):</b> tap the Share button (or the three dots, then <b>Share</b>), then <b>Add to Home Screen</b>, then <b>Add</b>.</p><p style="margin:6px 0"><b>Android (Chrome):</b> tap the three dots, then <b>Add to Home screen</b>.</p><p style="margin:6px 0"><b>Don't see those buttons?</b> Your email or message app opened this page. Copy the link and open it in Safari or Chrome.</p><p style="margin:6px 0">It opens right to this job. You may have to sign in with your ID one more time. When the job is done, press and hold the icon to remove it.</p></details>
-</main><script src="/js/load-drop-tickets.js?v=1"></script></body></html>
+</main><script src="/js/load-drop-tickets.js?v=2"></script></body></html>
