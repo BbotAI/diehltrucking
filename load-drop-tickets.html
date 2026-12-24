@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driver Tickets | Diehls Trucking</title><meta name="robots" content="noindex, nofollow"><meta name="theme-color" content="#0D0D0D">
+<link rel="stylesheet" href="/css/load-drop.css?v=13"><link rel="stylesheet" href="/css/load-drop-tickets.css?v=1"></head><body>
+<header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD <span>DROP</span> DRIVER</h1></header><main>
+
+<section class="step" id="login"><h2>Driver sign in</h2><p class="hint" id="lJob"></p>
+<div class="card"><label for="pin">Your driver ID</label><input id="pin" inputmode="numeric" maxlength="6" autocomplete="off"><p class="hint">Your office gives you this. This phone stays signed in for this job.</p><div class="err" id="eL" role="alert"></div><button type="button" class="big" id="go">Sign in &rsaquo;</button></div></section>
+<section class="step" id="tk"><div class="who"><span id="who"></span><button type="button" class="linkbtn" id="out">Not you?</button></div>
+<h2 id="tJob"></h2><p class="hint" id="tAd"></p>
+<div class="note" id="site" hidden></div>
+<div class="card"><p class="lbl" style="margin-top:0">1. Which stockpile?</p><div id="mats"></div></div>
+<div class="card"><p class="lbl" style="margin-top:0">2. Scale ticket</p>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hp" tabindex="-1" aria-label="Ticket photo"><button type="button" class="big shot" id="shoot">📸 Take a picture of the ticket</button><img id="pv" alt="Your ticket photo" hidden>
+<p class="hint" id="pvT" hidden>Can you read the numbers? If not, tap Retake.</p>
+<label for="no">Ticket number</label><input id="no" autocomplete="off" maxlength="20">
+<div class="two"><div><label for="tn">Tons</label><input id="tn" inputmode="decimal" maxlength="6"></div><div><label for="tm">Drop time</label><input id="tm" type="time"></div></div></div>
+<div class="err" id="eT" role="alert"></div><button type="button" class="big go" id="sendT">✅ LOAD DROPPED: send ticket</button>
+<h3 class="ctitle" style="margin-top:22px">Your tickets on this job</h3><ul class="tl" id="mine"></ul></section>
+<section class="step" id="bad"><h2>This link is missing its job</h2><p>Call the office at <a href="tel:+17855777695">785-577-7695</a> for a new link.</p></section>
+</main><script src="/js/load-drop-tickets.js?v=1"></script></body></html>

@@ -273,7 +273,7 @@
       tok = "";   // used up
       return LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, material: job.m || "Not sure yet", loads: job.l,
       job_type: com ? "Commercial stockpiling" : "Standard", company: job.co || "", tons: com ? sumT() : loads * TPL, materials_list: com ? items("\n") : "",
-      piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: notes, driver_link: driver, "cf-turnstile-response": t });
+      piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: notes, driver_link: com ? "Set Ticket Job (AK) to START: the driver link shows up in AL" : driver, "cf-turnstile-response": t });
     }).then(function (ok) {
         $("send").disabled = $("retry").disabled = false; $("send").innerHTML = SEND(); $("retry").innerHTML = "Try again &#8635;";
         if (!ok) {
