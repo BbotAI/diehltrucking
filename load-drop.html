@@ -21,7 +21,7 @@
   <link rel="manifest" href="/load-drop.webmanifest">
   <meta name="apple-mobile-web-app-title" content="Load Drop">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
-  <link rel="stylesheet" href="/css/load-drop.css?v=12">
+  <link rel="stylesheet" href="/css/load-drop.css?v=13">
 </head>
 <body>
 <header class="top"><img src="/images/logo-gold.webp" alt="Diehls Trucking logo" width="44" height="44"><h1>LOAD <span>DROP</span></h1></header>
@@ -36,6 +36,7 @@
     <li><b>Mark your spots.</b> Next you'll see your place from above. Tap <b>🚩 Pile</b> where each load goes. Pick spots a loaded truck can drive right up to: driveways, lanes, yards, shop pads, field edges by the road. <b>Each flag = one full load (about 24 tons) dumped in one pile.</b> Tap <b>⚠️ Caution</b> on anything to stay away from (power lines, septic, soft ground).</li>
     <li><b>Check and send.</b> Look over your details and tap Send. That's it: we'll email you a confirmation right away.</li>
   </ol>
+  <p class="hint">🏗️ <b>Contractor or big job?</b> Pick <b>Commercial stockpiling</b> below. Give us your materials and tons, and drop one flag per stockpile.</p>
   <a class="howlink" href="/load-drop-delivery.html" target="_blank" rel="noopener">❓ See how it works, with pictures</a>
   </div>
   <div class="heads price">
@@ -54,13 +55,32 @@
   </div>
   <div class="card">
   <h3 class="ctitle">📍 Your delivery</h3>
+  <p class="lbl" id="kindLbl">What do you need?</p>
+  <div class="seg" role="group" aria-labelledby="kindLbl">
+    <button type="button" id="kStd" class="sel" aria-pressed="true">🏡 Standard delivery<small>Driveways, lanes, yards, pads</small></button>
+    <button type="button" id="kCom" aria-pressed="false">🏗️ Commercial stockpiling<small>Contractors, big tonnage</small></button>
+  </div>
+  <div id="std">
   <label id="loadsLbl">How many loads?</label>
   <div class="count" role="group" aria-labelledby="loadsLbl"><button type="button" id="minus" aria-label="One less load">&minus;</button><output id="loads" aria-live="polite">5</output><button type="button" id="plus" aria-label="One more load">+</button></div>
   <p class="tons" id="tons" aria-live="polite"></p>
   <p class="calc">Not sure how many loads? One load of millings covers about 250 ft of a 12 ft lane, 2 inches deep. <a href="/load-calculator.html" target="_blank" rel="noopener">Use our load calculator 🧮</a></p>
   <label for="mat">What material? <span class="opt">(talked to us already? pick what we agreed on)</span></label>
   <select id="mat"><option value="">Not sure yet: we'll help you pick</option><option>1/2&quot; Clean Rock (chips)</option><option>3/4&quot; Clean Rock</option><option>AB-3 (rock + fines)</option><option>1 1/4&quot; Rock + fines</option><option>2&quot; Rock + fines</option><option>Rip Rap (6&quot; and up)</option><option>Sand</option><option>Asphalt Millings</option><option>Crushed Concrete</option><option>Fill Dirt</option></select>
-  <label for="ad">Delivery address</label>
+  </div>
+  <div id="com" hidden>
+    <label for="co">Company name</label><input id="co" autocomplete="organization">
+    <p class="lbl">Materials and tons <span class="opt">(up to 5)</span></p>
+    <div id="rows"></div>
+    <button type="button" class="ghost addrow" id="addRow">+ Add another material</button>
+    <p class="tot" id="comTot" aria-live="polite"></p>
+    <div class="note"><p><b>Good to know</b></p><ul>
+      <li>Load counts are estimates at about 24 tons a load. Scale tickets set the final tons.</li>
+      <li>Next you'll drop one flag per material, right where you want that stockpile.</li>
+      <li>This is a quote request. We'll go over the numbers with you before anything is scheduled.</li>
+    </ul></div>
+  </div>
+  <label for="ad" id="adLbl">Delivery address</label>
   <div class="adwrap"><input id="ad" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false"><ul id="sug" role="listbox" aria-label="Address suggestions"></ul></div>
   </div>
   <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -84,11 +104,12 @@
 
 <section class="step" id="s3">
   <h2>Look good?</h2>
-  <p class="hint">Here's your order. Check it over, then tap Send.</p>
+  <p class="hint" id="chk">Here's your order. Check it over, then tap Send.</p>
   <div class="sum" id="sum"></div>
-  <label for="nt">Anything else our driver should know?</label>
+  <label for="nt" id="ntLbl">Anything else our driver should know?</label>
   <textarea id="nt" rows="3"></textarea>
-  <div class="heads onefull"><p><b>🚚 One flag = one full load in one pile.</b> We dump, we don't spread small amounts across a field. More than a few hundred feet off a road or drivable lane? <a href="tel:+17855777695">Call</a> or <a href="sms:+17855777695">text us</a> first and we'll figure it out.</p></div>
+  <div class="heads" id="comNote" hidden><p><b>🏗️ One flag = one stockpile.</b> Please pick firm, level ground with no power lines overhead and room for a semi to loop through.</p></div>
+  <div class="heads onefull" id="stdNote"><p><b>🚚 One flag = one full load in one pile.</b> We dump, we don't spread small amounts across a field. More than a few hundred feet off a road or drivable lane? <a href="tel:+17855777695">Call</a> or <a href="sms:+17855777695">text us</a> first and we'll figure it out.</p></div>
   <p class="fine">Our driver will dump on your flags. If a spot isn't safe for the truck (power lines, low branches, soft ground), our driver will use the closest safe spot and let you know.</p>
   <div class="ts" id="ts3"></div>
   <div class="err" id="e3" role="alert"></div>
@@ -100,7 +121,7 @@
 <section class="step" id="s4">
   <h2 id="okH">✅ Got it, thank you!</h2>
   <p id="okMsg">Your drop spots are in. Diehls Trucking has your map and we'll reach out to set your delivery day.</p>
-  <div class="sum"><p>🚩 Our driver will dump right on your flags.</p><p>📞 Questions or a change? Call or text <a href="tel:+17855777695">785-577-7695</a>.</p><p id="jobRef"></p></div>
+  <div class="sum"><p id="okFlag">🚩 Our driver will dump right on your flags.</p><p>📞 Questions or a change? Call or text <a href="tel:+17855777695">785-577-7695</a>.</p><p id="jobRef"></p></div>
   <a class="callbtn" href="tel:+17855777695">📞 Call us</a> <a class="callbtn ghostbtn" href="sms:+17855777695">💬 Text us</a>
   <p class="hint" style="margin-top:18px">You're all set. You can close this page now.</p>
 </section>
@@ -127,6 +148,6 @@
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="/js/load-drop-common.js?v=3"></script>
 <script src="/js/horn.js?v=7"></script>
-<script src="/js/load-drop.js?v=12"></script>
+<script src="/js/load-drop.js?v=13"></script>
 </body>
 </html>

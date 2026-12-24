@@ -57,11 +57,78 @@
       return c.location;
     });
   }
+  // ---- Commercial stockpiling (12/24): up to 5 materials, tons each, ONE flag per material ----
+  var com = false, rows = [{ m: "", t: "" }], MAX = 5, TPL = 24;
+  var MATS = [].slice.call($("mat").options).map(function (o) { return o.text; }).slice(1);
+  function rl(r) { return r.t > 0 ? Math.ceil(r.t / TPL) : 0; }
+  function need() { return com ? rows.length : loads; }
+  function sumT() { return rows.reduce(function (a, r) { return a + (+r.t || 0); }, 0); }
+  function sumL() { return rows.reduce(function (a, r) { return a + rl(r); }, 0); }
+  function big(n) { return n.toLocaleString("en-US"); }
+  function lt(n) { return "about " + big(n) + " load" + (n === 1 ? "" : "s"); }
+  function drawRows() {
+    $("rows").innerHTML = rows.map(function (r, i) {
+      return '<div class="mrow" data-i="' + i + '"><div class="mhead"><b><span class="num">' + (i + 1) + "</span> Material " + (i + 1) + "</b>" +
+        (rows.length > 1 ? '<button type="button" class="linkbtn rm" aria-label="Remove material ' + (i + 1) + '">Remove</button>' : "") + "</div>" +
+        '<label for="m' + i + '" class="hp">Material ' + (i + 1) + '</label><select id="m' + i + '"><option value="">Pick a material</option>' +
+        MATS.map(function (x) { return "<option" + (x === r.m ? " selected" : "") + ">" + esc(x) + "</option>"; }).join("") + "</select>" +
+        '<div class="trow"><label for="t' + i + '">Tons</label><input id="t' + i + '" inputmode="numeric" maxlength="7" value="' + (r.t ? big(r.t) : "") + '"><span class="ld" id="l' + i + '"></span></div></div>';
+    }).join("");
+    $("addRow").hidden = rows.length >= MAX;
+    totals();
+  }
+  function totals() {
+    rows.forEach(function (r, i) { $("l" + i).textContent = rl(r) ? "= " + lt(rl(r)) : ""; });
+    $("comTot").innerHTML = sumT() ? "Total: <b>" + big(sumT()) + " tons</b>, " + lt(sumL()) : "";
+  }
+  $("rows").addEventListener("input", function (e) {
+    var box = e.target.closest(".mrow"); if (!box) return;
+    var r = rows[+box.dataset.i];
+    if (e.target.tagName === "SELECT") r.m = e.target.value;
+    else r.t = Math.min(100000, parseInt(e.target.value.replace(/\D/g, ""), 10) || 0);
+    totals(); if (map) relabel();
+  });
+  $("rows").addEventListener("change", function (e) { if (e.target.tagName === "INPUT") { var r = rows[+e.target.closest(".mrow").dataset.i]; e.target.value = r.t ? big(r.t) : ""; } });
+  $("rows").addEventListener("click", function (e) {
+    if (!e.target.classList.contains("rm")) return;
+    var i = +e.target.closest(".mrow").dataset.i, p = piles()[i];
+    rows.splice(i, 1);
+    if (p) { p.m.remove(); pins.splice(pins.indexOf(p), 1); redraw(); }
+    drawRows();
+  });
+  $("addRow").onclick = function () { if (rows.length < MAX) { rows.push({ m: "", t: "" }); drawRows(); $("m" + (rows.length - 1)).focus(); } };
+  function kind(c) {
+    if (c !== com) { pins.splice(0).forEach(function (p) { p.m.remove(); }); if (map) { com = c; redraw(); } }
+    com = c;
+    $("kStd").classList.toggle("sel", !c); $("kStd").setAttribute("aria-pressed", !c);
+    $("kCom").classList.toggle("sel", c); $("kCom").setAttribute("aria-pressed", c);
+    $("std").hidden = c; $("com").hidden = !c; $("stdNote").hidden = c; $("comNote").hidden = !c;
+    if (c && noEmail) $("noem").click();
+    $("noem").hidden = c;   // commercial: email is required
+    $("adLbl").textContent = c ? "Job site or yard address" : "Delivery address";
+    $("chk").textContent = c ? "Here's your quote request. Check it over, then tap Send." : "Here's your order. Check it over, then tap Send.";
+    $("ntLbl").textContent = c ? "Anything else we should know?" : "Anything else our driver should know?";
+    $("nt").setAttribute("place"+"holder", c ? "Start date, site hours, job or PO number..." : "Gate code, call when close, dog in the yard...");
+    $("send").innerHTML = SEND();
+    if (c) drawRows();
+  }
+  function SEND() { return com ? "Send my quote request &#10003;" : "Send to Diehls Trucking &#10003;"; }
+  $("kStd").onclick = function () { kind(false); };
+  $("kCom").onclick = function () { kind(true); };
+  function relabel() {
+    piles().forEach(function (p, i) { p.m.unbindTooltip(); if (com && rows[i]) p.m.bindTooltip(esc(rows[i].m) + "<br>" + big(rows[i].t) + " tons", { permanent: true, direction: "right", offset: [34, -22], className: "mtip" }); });
+  }
+
   $("find").onclick = function () {
     var ad = $("ad").value.trim();
     $("e1").textContent = ""; sug([]);
     if (!$("nm").value.trim() || !ad || $("ph").value.replace(/\D/g, "").length < 10) { $("e1").textContent = "Please fill in your name, phone and address."; return; }
     if (!noEmail && !EMAIL.test($("em").value.trim())) { $("e1").textContent = "Please add your email so we can send your confirmation (or tap \"No email? We'll text you instead\")."; return; }
+    if (com) {
+      if (!$("co").value.trim()) { $("e1").textContent = "Please add your company name."; return; }
+      var bad = rows.findIndex(function (r) { return !r.m || !(r.t > 0); });
+      if (bad > -1) { $("e1").textContent = "Material " + (bad + 1) + " needs a material and the tons."; return; }
+    }
     $("find").textContent = "Finding your place...";
     locate(picked ? picked.text : ad, picked && picked.magicKey)
       .then(function (loc) { openMap(loc.y, loc.x, 19); })
@@ -95,7 +162,7 @@
 
   function place(ll) {
     var n = piles().length;
-    if (tool === "p" && n >= loads) { flash("All " + loads + " piles placed. Go Back and tap + for more, or Undo."); return; }
+    if (tool === "p" && n >= need()) { flash(com ? "Every material has its flag. Drag a flag to move it, or Undo." : "All " + loads + " piles placed. Go Back and tap + for more, or Undo."); return; }
     var pin = { type: tool, note: "" };
     pin.m = L.marker(ll, { draggable: true, icon: LD.icon(tool, n + 1), keyboard: false }).addTo(map);
     pin.m.on("dragend", redraw);
@@ -108,7 +175,8 @@
     lines.splice(0).forEach(function (l) { l.remove(); });
     var ps = piles();
     ps.forEach(function (p, i) { p.m.setIcon(LD.icon("p", i + 1)); });
-    for (var i = 1; i < ps.length; i++) {
+    relabel();
+    for (var i = 1; i < ps.length && !com; i++) {
       var a = ps[i - 1].m.getLatLng(), b = ps[i].m.getLatLng();
       lines.push(L.polyline([a, b], { color: "#E0AD2B", weight: 3, dashArray: "6 6" }).addTo(map));
       var f = Math.round(map.distance(a, b) * FT);
@@ -119,7 +187,10 @@
   }
   function status(msg) {
     var n = piles().length, c = cautions().length;
-    $("status").innerHTML = msg || (tool === "p"
+    var nx = com && rows[n];
+    $("status").innerHTML = msg || (com && tool === "p"
+      ? (nx ? "Tap where the <b>" + esc(nx.m) + "</b> goes<br>Flag " + (n + 1) + " of " + rows.length + " &middot; " + big(nx.t) + " tons, " + lt(rl(nx)) : "<b>All set!</b> Every material has its flag")
+      : tool === "p"
       ? "Tap where each load goes: <b>" + n + " of " + loads + "</b> piles placed" + (c ? " &middot; " + c + " caution" : "")
       : "Tap anything to avoid (septic, soft spot, wires) &middot; <b>" + c + "</b> caution");
   }
@@ -142,11 +213,14 @@
   $("next").onclick = function () {
     var ps = piles(), cs = cautions();
     if (!ps.length) { flash("Tap the map to place at least one 🚩 pile."); return; }
-    $("sum").innerHTML = "<p>👤 <b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + "</p>" +
+    if (com && ps.length < rows.length) { setTool("p"); flash("Still need a flag for: " + rows[ps.length].m); return; }
+    $("sum").innerHTML = (com ? "<p>🏗️ <b>Commercial stockpiling</b> &middot; " + esc($("co").value) + "</p>" : "") + "<p>👤 <b>" + esc($("nm").value) + "</b> &middot; " + esc($("ph").value) + "</p>" +
       (noEmail ? "<p>📱 No email: we'll call or text you to confirm</p>" : "<p>📧 Confirmation goes to <b>" + esc($("em").value.trim()) + "</b> <span class=\"opt\">(typo? tap Back on the map to fix it)</span></p>") +
       "<p>📍 " + esc($("ad").value) + "</p>" +
+      (com ? rows.map(function (r, i) { return '<p><span class="num">' + (i + 1) + "</span> <b>" + esc(r.m) + "</b><br>" + big(r.t) + " tons, " + lt(rl(r)) + "</p>"; }).join("") +
+        '<p class="grand">Total: <b>' + big(sumT()) + " tons</b>, " + lt(sumL()) + "</p>" :
       "<p>🪨 " + ($("mat").value ? "<b>" + esc($("mat").value) + "</b>" : "Material: not sure yet, we'll help you pick") + "</p>" +
-      "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked <span class=\"opt\">(about " + (loads * 24).toLocaleString() + " tons)</span></p>" +
+      "<p>🚩 <b>" + ps.length + "</b> of " + loads + " loads marked <span class=\"opt\">(about " + (loads * 24).toLocaleString() + " tons)</span></p>") +
       (cs.length ? "<p>⚠️ " + cs.map(function (c) { return esc(c.note || "Caution"); }).join("; ") + "</p>" : "");
     show("s3");
     human($("ts3"));   // start the quiet "are you human" check while they read it over
@@ -178,6 +252,8 @@
     return tokWait;
   }
 
+  function items(sep) { return rows.map(function (r, i) { return (i + 1) + ") " + r.m + ": " + big(r.t) + " tons (" + lt(rl(r)) + ")"; }).join(sep); }
+
   var sent = null;   // the job we built, kept so "Try again" re-sends the same job number
   function send(isRetry) {
     if ($("hp").value) return;   // bot
@@ -185,21 +261,23 @@
     var ps = piles(), cs = cautions(), id = sent ? sent.id : jobId();
     var pl = ps.map(function (p) { var g = p.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6)]; });
     var cl = cs.map(function (c) { var g = c.m.getLatLng(); return [+g.lat.toFixed(6), +g.lng.toFixed(6), c.note || ""]; });
-    var job = { id: id, n: $("nm").value.trim(), p: $("ph").value.trim(), e: noEmail ? "" : $("em").value.trim(), a: $("ad").value.trim(), m: $("mat").value, l: loads, pl: pl, c: cl, t: $("nt").value.trim(), ts: sent ? sent.ts : Date.now() };
+    var job = { id: id, n: $("nm").value.trim(), p: $("ph").value.trim(), e: noEmail ? "" : $("em").value.trim(), a: $("ad").value.trim(), m: com ? items(", ") : $("mat").value, l: com ? sumL() : loads, pl: pl, c: cl, t: $("nt").value.trim(), ts: sent ? sent.ts : Date.now() };
+    if (com) { job.k = "com"; job.co = $("co").value.trim(); job.it = rows.map(function (r) { return [r.m, r.t, rl(r)]; }); }
     sent = job;
     var driver = C.DRIVER_URL + "#j=" + LD.pack(job);
-    var pilePins = pl.map(function (p, i) { return "Pile " + (i + 1) + ": " + LD.gm(p[0], p[1]); }).join("\n");
+    var pilePins = pl.map(function (p, i) { return "Pile " + (i + 1) + (com ? " (" + rows[i].m + ", " + big(rows[i].t) + " tons)" : "") + ": " + LD.gm(p[0], p[1]); }).join("\n");
     var cautionPins = cl.map(function (c) { return "CAUTION (" + (c[2] || "see map") + "): " + LD.gm(c[0], c[1]); }).join("\n");
     var notes = (noEmail ? "[NO EMAIL: call or text to confirm] " : "") + job.t;
     $("send").disabled = $("retry").disabled = true; $("send").textContent = "Sending..."; $("retry").textContent = "Sending..."; $("e3").textContent = ""; $("e5").textContent = "";
     human(isRetry === true ? $("ts5") : $("ts3")).then(function (t) {
       tok = "";   // used up
-      return LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, material: job.m || "Not sure yet", loads: loads,
+      return LD.post({ action: "new_job", job_id: id, submitted_at: LD.when(), name: job.n, phone: job.p, email: job.e, address: job.a, material: job.m || "Not sure yet", loads: job.l,
+      job_type: com ? "Commercial stockpiling" : "Standard", company: job.co || "", tons: com ? sumT() : loads * TPL, materials_list: com ? items("\n") : "",
       piles_marked: pl.length, route_link: LD.route(pl), pile_pins: pilePins, cautions: cautionPins, customer_notes: notes, driver_link: driver, "cf-turnstile-response": t });
     }).then(function (ok) {
-        $("send").disabled = $("retry").disabled = false; $("send").innerHTML = "Send to Diehls Trucking &#10003;"; $("retry").innerHTML = "Try again &#8635;";
+        $("send").disabled = $("retry").disabled = false; $("send").innerHTML = SEND(); $("retry").innerHTML = "Try again &#8635;";
         if (!ok) {
-          $("failSms").href = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent("Hi Diehls Trucking, Load Drop didn't go through for me. " + job.n + " - " + job.p + " - " + job.a + " - " + loads + " load" + (loads == 1 ? "" : "s") + ". Job " + id);
+          $("failSms").href = "sms:" + C.OFFICE_SMS + "?body=" + encodeURIComponent("Hi Diehls Trucking, Load Drop didn't go through for me. " + job.n + " - " + job.p + " - " + job.a + " - " + (com ? "Commercial stockpiling: " + job.m : loads + " load" + (loads == 1 ? "" : "s")) + ". Job " + id);
           $("e5").textContent = LD.status === 429 ? "Too many tries from this connection. Please call or text us at 785-577-7695 and we'll take your order."
             : LD.status === 403 ? "Our quick security check didn't finish. Tap Try again, or call or text us." : "";
           show("s5"); return;
@@ -209,6 +287,10 @@
         $("okMsg").innerHTML = noEmail
           ? "Your drop spots are in. We'll call or text you at <b>" + esc(job.p) + "</b> to confirm and set your delivery day."
           : "Your drop spots are in. A confirmation email is on its way to <b>" + esc(job.e) + "</b>. We'll reach out to set your delivery day.";
+        if (com) {
+          $("okMsg").innerHTML = "Your stockpiling request is in. " + (noEmail ? "We'll call you at <b>" + esc(job.p) + "</b>" : "A copy is on its way to <b>" + esc(job.e) + "</b>, and we'll follow up") + " to go over your quote and schedule.";
+          $("okFlag").textContent = "🚩 We have your stockpile spots, materials and tons.";
+        }
         $("jobRef").textContent = "Your job number: " + id;
         show("s4");
         if (window.horn) horn.honk();   // Kaleb's horn: the order is in (easter egg)
@@ -216,4 +298,5 @@
   }
   $("send").onclick = function () { send(false); };
   $("retry").onclick = function () { send(true); };
+  if (/[?&]type=commercial/.test(location.search)) kind(true);
 })();
