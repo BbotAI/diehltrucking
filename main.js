@@ -76,3 +76,9 @@
     i.onerror = function () { i.onerror = null; i.src = p; }; i.src = u;
   });
 }());
+
+/* menu groups: tap to open on phones, one at a time */
+(function () {
+  var b = [].slice.call(document.querySelectorAll('.nav-group > button'));
+  b.forEach(function (x) { x.addEventListener('click', function () { var o = x.getAttribute('aria-expanded') === 'true'; b.forEach(function (y) { y.setAttribute('aria-expanded', 'false'); }); x.setAttribute('aria-expanded', String(!o)); }); });
+})();

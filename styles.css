@@ -102,12 +102,12 @@ input,select,textarea{width:100%;font:inherit;padding:14px;border:2px solid #6b6
 .blog-date{flex:none!important;color:var(--soft);margin:0 0 6px}.card-body{display:flex;flex-direction:column;flex:1}
 .blog-grid:has(.blog-card)+.blog-empty{display:none}
 .blog-pager-hide{display:none!important}
-@media(min-width:1181px){.header-inner{max-width:1280px}}
+@media(min-width:1280px){.header-inner{max-width:1280px}}
 /* calculator feature card */
 .feature{background:var(--card);border:1.5px solid var(--black);border-top:4px solid var(--gold);border-radius:12px;padding:24px;display:grid;gap:24px;align-items:center;box-shadow:0 2px 8px rgba(0,0,0,.09),0 8px 24px rgba(0,0,0,.09)}
 .feature img{border-radius:8px;width:100%}.feature p:last-child{margin:0}
 @media(min-width:760px){.feature{grid-template-columns:2fr 3fr}}
-@media(max-width:1180px){
+@media(max-width:1279px){
  .nav-toggle{display:block}
  .nav{display:none;position:absolute;left:0;right:0;top:100%;background:var(--black);flex-direction:column;align-items:stretch;gap:0;padding:8px 20px 20px;max-height:calc(100vh - 160px);overflow:auto}
  .nav.open{display:flex}.nav a{padding:12px 0;border-bottom:1px solid #333}
@@ -117,3 +117,10 @@ input,select,textarea{width:100%;font:inherit;padding:14px;border:2px solid #6b6
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media print{.bar,.fab,.nav-toggle{display:none}}
 .shots{display:grid;gap:28px;grid-template-columns:repeat(3,1fr);margin-top:24px}.shots figure{margin:0}.shots img{width:100%;height:auto;border-radius:18px;border:6px solid #222;box-shadow:0 6px 18px rgba(0,0,0,.18)}.shots figcaption{margin-top:10px;font-size:.95rem;line-height:1.45}.shots figcaption strong{display:block;font-size:1.05rem;margin-bottom:2px}@media(max-width:700px){.shots{grid-template-columns:repeat(2,1fr);gap:16px}.shots figcaption{font-size:.88rem}}
+
+/* menu groups (12/25) */
+@media(min-width:1280px){.nav{gap:18px}.brand{flex-shrink:0;white-space:nowrap}}
+.nav-group>button{background:none;border:0;color:#fff;font:inherit;font-size:1rem;font-weight:600;padding:10px 0;min-height:48px;cursor:pointer;white-space:nowrap}.nav-group>button::after{content:"";display:inline-block;width:7px;height:7px;margin:0 0 3px 8px;border:solid var(--gold);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.nav-group>button:hover,.nav-group>button.on{color:var(--gold)}
+@media(max-width:1279px){.nav-group>button{display:flex;justify-content:space-between;align-items:center;width:100%;padding:12px 4px 12px 0;border-bottom:1px solid #333;text-align:left}.nav-group>button[aria-expanded=true]{color:var(--gold)}.nav-group>button[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-4px}
+.nav-group .nav-sub,.nav-group:hover .nav-sub,.nav-group:focus-within .nav-sub{display:none}.nav-group>button[aria-expanded=true]+.nav-sub{display:block}}
